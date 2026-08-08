@@ -67,12 +67,6 @@ An interactive web application for visualizing algorithms with step-by-step anim
    VITE_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
    VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
    VITE_FIREBASE_APP_ID=your_app_id
-   
-   # Optional: Gemini API for AI features
-   VITE_GEMINI_API_KEY=your_gemini_api_key_here
-   
-   # Application Settings
-   VITE_APP_NAME=AlgoView
    ```
 
 4. **Start Development Server**
