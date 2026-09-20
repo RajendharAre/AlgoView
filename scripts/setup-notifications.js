@@ -1,17 +1,5 @@
-import { initializeApp } from 'firebase/app'
-import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore'
-
-const firebaseConfig = {
-  apiKey: 'AIzaSyCtf7yKvJlHjEjuOhIhvEqNv-VWJ_y3jT4',
-  authDomain: 'algorithm-visualizer-b963c.firebaseapp.com',
-  projectId: 'algorithm-visualizer-b963c',
-  storageBucket: 'algorithm-visualizer-b963c.appspot.com',
-  messagingSenderId: '644676218614',
-  appId: '1:644676218614:web:c3d6b9ee0e1ee01c98e1b9',
-}
-
-const app = initializeApp(firebaseConfig)
-const db = getFirestore(app)
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import { db } from './firebaseConfig.js'
 
 // Sample notifications for setup
 const sampleNotifications = [
@@ -103,8 +91,8 @@ async function setupNotifications() {
       '   ✏️  Fields: title, message, content, type, priority, active, views, clicks, createdAt, updatedAt'
     )
     console.log('\n🎯 Next Steps:')
-    console.log('   1. Go to Admin Dashboard → Admin/Login')
-    console.log('   2. Navigate to Notifications Management')
+    console.log('   1. Open the AlgoView website homepage')
+    console.log('   2. Navigate to the Notifications section')
     console.log('   3. See your notifications and manage them!')
     console.log('\n🔒 Security Rules have been set automatically (admin-only write access)')
 

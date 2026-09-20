@@ -1,17 +1,5 @@
-import { initializeApp } from 'firebase/app'
-import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore'
-
-const firebaseConfig = {
-  apiKey: 'AIzaSyCtf7yKvJlHjEjuOhIhvEqNv-VWJ_y3jT4',
-  authDomain: 'algorithm-visualizer-b963c.firebaseapp.com',
-  projectId: 'algorithm-visualizer-b963c',
-  storageBucket: 'algorithm-visualizer-b963c.appspot.com',
-  messagingSenderId: '644676218614',
-  appId: '1:644676218614:web:c3d6b9ee0e1ee01c98e1b9',
-}
-
-const app = initializeApp(firebaseConfig)
-const db = getFirestore(app)
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import { db } from './firebaseConfig.js'
 
 const testBlog = {
   title: 'Test Blog 4',
