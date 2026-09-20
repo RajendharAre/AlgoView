@@ -1,13 +1,41 @@
 import functions from 'firebase-functions'
 import admin from 'firebase-admin'
 import sgMail from '@sendgrid/mail'
+import {
+  RESET_CODE_TTL_MS,
+  checkSendCooldown,
+  findPendingReset,
+  generateResetCode,
+  hashCode,
+  markCodeSent,
+  resolveSendRequest,
+  validateResetCode,
+} from './passwordReset.js'
 
 // Initialize Firebase Admin SDK (needed for password reset)
 admin.initializeApp()
 
+// Only allow the app's own origins. Requests proxied through Firebase
+// Hosting rewrites (same-origin /cf/*) never need CORS headers at all.
+const ALLOWED_ORIGINS = [
+  'https://algoview.me',
+  'https://www.algoview.me',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:5173',
+]
+
+function isAllowedOrigin(origin) {
+  return Boolean(origin) && ALLOWED_ORIGINS.includes(origin)
+}
+
 // Set CORS headers on every response
-function setCors(res) {
-  res.set('Access-Control-Allow-Origin', '*')
+function setCors(req, res) {
+  const origin = req.headers.origin
+  if (isAllowedOrigin(origin)) {
+    res.set('Access-Control-Allow-Origin', origin)
+    res.set('Vary', 'Origin')
+  }
   res.set('Access-Control-Allow-Methods', 'POST, OPTIONS')
   res.set('Access-Control-Allow-Headers', 'Content-Type')
 }
@@ -31,7 +59,7 @@ function ensureSendgridConfigured() {
  * Endpoint: /sendEmail
  */
 export const sendEmail = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
@@ -77,7 +105,7 @@ export const sendEmail = functions.https.onRequest(async (req, res) => {
  * Sends welcome email to new user
  */
 export const sendWelcomeEmail = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
@@ -139,7 +167,7 @@ export const sendWelcomeEmail = functions.https.onRequest(async (req, res) => {
  * Sends notification to admin when user submits contact form
  */
 export const sendContactEmail = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
@@ -207,7 +235,7 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
  * Sends 6-digit verification code to user during signup
  */
 export const sendVerificationEmail = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
@@ -292,26 +320,94 @@ export const sendVerificationEmail = functions.https.onRequest(async (req, res) 
 
 /**
  * Send password reset code email
- * Sends a 6-digit code to the user's email for password reset
+ * Generates the 6-digit code server-side, stores only its hash, and emails it.
  * Endpoint: /sendPasswordResetCode
+ * Body: { email, resend?: boolean }
  */
 export const sendPasswordResetCode = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
   }
   try {
     ensureSendgridConfigured()
-    const { email, resetCode } = req.body
+    const { email, resend = false } = req.body || {}
 
-    if (!email || !resetCode) {
+    if (!email) {
       res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, resetCode',
+        error: 'Missing required field: email',
       })
       return
     }
+
+    // Lightweight per-email cooldown to limit reset-email spam
+    const cooldown = checkSendCooldown(email)
+    if (!cooldown.ok) {
+      res.status(429).json({
+        success: false,
+        error: `Please wait ${cooldown.waitSeconds}s before requesting a new code.`,
+      })
+      return
+    }
+
+    // Only send reset codes to registered accounts
+    try {
+      await admin.auth().getUserByEmail(email)
+    } catch (error) {
+      if (error.code === 'auth/user-not-found') {
+        res.status(404).json({
+          success: false,
+          error: 'No account found with this email address.',
+        })
+        return
+      }
+      throw error
+    }
+
+    const db = admin.firestore()
+    const resetDoc = await findPendingReset(db, email)
+    const docData = resetDoc ? resetDoc.data() : null
+
+    const decision = resolveSendRequest(resetDoc, docData, resend)
+    if (decision.action === 'alreadyActive') {
+      res.status(200).json({ success: true, alreadyActive: true })
+      return
+    }
+    if (decision.action === 'blocked') {
+      res.status(429).json({ success: false, error: decision.message })
+      return
+    }
+    const resendCount = decision.resendCount
+
+    const resetCode = generateResetCode()
+    const codeHash = hashCode(resetCode)
+    const expiryTime = Date.now() + RESET_CODE_TTL_MS
+
+    if (resetDoc) {
+      await resetDoc.ref.update({
+        codeHash,
+        expiryTime,
+        attempts: 0,
+        used: false,
+        resendCount,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      })
+    } else {
+      await db.collection('pendingPasswordResets').add({
+        email,
+        codeHash,
+        expiryTime,
+        attempts: 0,
+        used: false,
+        resendCount: 0,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      })
+    }
+
+    markCodeSent(email)
 
     const msg = {
       to: email,
@@ -359,7 +455,6 @@ export const sendPasswordResetCode = functions.https.onRequest(async (req, res) 
     res.status(200).json({
       success: true,
       message: 'Password reset code sent successfully!',
-      email: email,
     })
   } catch (error) {
     console.error('SendGrid error:', error)
@@ -371,23 +466,66 @@ export const sendPasswordResetCode = functions.https.onRequest(async (req, res) 
 })
 
 /**
- * Reset user password using Firebase Admin SDK
- * Called after the user successfully verifies the 6-digit code
- * Endpoint: /resetUserPassword
+ * Verify a password reset code
+ * Checks the code server-side against the stored hash before the user sets a new password.
+ * Endpoint: /verifyPasswordResetCode
+ * Body: { email, code }
  */
-export const resetUserPassword = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+export const verifyPasswordResetCode = functions.https.onRequest(async (req, res) => {
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
   }
   try {
-    const { email, newPassword } = req.body
+    const { email, code } = req.body || {}
 
-    if (!email || !newPassword) {
+    if (!email || !code) {
       res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, newPassword',
+        error: 'Missing required fields: email, code',
+      })
+      return
+    }
+
+    const result = await validateResetCode(admin.firestore(), email, code)
+    if (!result.ok) {
+      res.status(result.status).json({ success: false, error: result.message })
+      return
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Code verified successfully!',
+    })
+  } catch (error) {
+    console.error('Code verification error:', error)
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Failed to verify reset code',
+    })
+  }
+})
+
+/**
+ * Reset user password using Firebase Admin SDK
+ * Requires the valid 6-digit code, which is verified server-side before the password is changed.
+ * Endpoint: /resetUserPassword
+ * Body: { email, code, newPassword }
+ */
+export const resetUserPassword = functions.https.onRequest(async (req, res) => {
+  setCors(req, res)
+  if (req.method === 'OPTIONS') {
+    res.status(204).send('')
+    return
+  }
+  try {
+    const { email, code, newPassword } = req.body || {}
+
+    if (!email || !code || !newPassword) {
+      res.status(400).json({
+        success: false,
+        error: 'Missing required fields: email, code, newPassword',
       })
       return
     }
@@ -403,10 +541,20 @@ export const resetUserPassword = functions.https.onRequest(async (req, res) => {
     // Look up the user by email
     const userRecord = await admin.auth().getUserByEmail(email)
 
+    // Verify the reset code server-side before changing anything
+    const result = await validateResetCode(admin.firestore(), email, code)
+    if (!result.ok) {
+      res.status(result.status).json({ success: false, error: result.message })
+      return
+    }
+
     // Update the password
     await admin.auth().updateUser(userRecord.uid, {
       password: newPassword,
     })
+
+    // Consume the reset record so the code cannot be reused
+    await result.resetDoc.ref.delete()
 
     res.status(200).json({
       success: true,

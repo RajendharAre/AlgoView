@@ -39,6 +39,11 @@
         "region": "us-central1"
       },
       {
+        "source": "/cf/verifyPasswordResetCode",
+        "function": "verifyPasswordResetCode",
+        "region": "us-central1"
+      },
+      {
         "source": "/cf/resetUserPassword",
         "function": "resetUserPassword",
         "region": "us-central1"
