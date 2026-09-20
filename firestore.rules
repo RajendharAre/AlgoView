@@ -72,16 +72,10 @@ service cloud.firestore {
     }
     
     // pendingVerifications collection - used during email verification signup flow
-    // Users are unauthenticated at this stage, allow access with basic field validation
+    // Managed exclusively by Cloud Functions (Admin SDK bypasses these rules).
+    // Clients never read/write these records; the code is verified server-side.
     match /pendingVerifications/{docId} {
-      // Anyone can create a pending verification (unauthenticated signup flow)
-      allow create: if request.resource.data.keys().hasAll(['email', 'codeHash', 'expiryTime', 'createdAt']);
-      // Anyone can read (needed to verify the code before user account exists)
-      allow read: if true;
-      // Allow update to increment attempts or resend count
-      allow update: if true;
-      // Allow delete after successful verification or too many attempts
-      allow delete: if true;
+      allow read, write: if false;
     }
 
     // pendingPasswordResets collection - managed exclusively by Cloud Functions
@@ -134,7 +128,9 @@ service cloud.firestore {
     // Tutorial stats — real-time view counts per tutorial
     match /tutorialStats/{tutorialId} {
       allow read: if true;
-      allow write: if true;
+      allow create: if request.resource.data.keys().hasOnly(['viewCount']);
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount']);
+      allow delete: if false;
     }
 
     // Tutorial feedbacks — real-time feedback per tutorial (same pattern as ideas/comments)
@@ -212,12 +208,16 @@ service cloud.firestore {
     match /interviewReviews/{reviewId} {
       // Public can read all reviews (to show ratings/testimonials)
       allow read: if true;
-      
-      // Allow creates from:
-      // 1. Authenticated users submitting their own reviews
-      // 2. Backend server (using API key) for interview reviews
-      allow create: if true;
-      
+
+      // Creates must carry the full review shape (sessionId + 1..5 rating +
+      // userId + createdAt). The backend writes via the Firestore REST API
+      // with an API key (unauthenticated), so enforce shape instead of auth.
+      allow create: if request.resource.data.keys().hasAll(['sessionId', 'userId', 'rating', 'feedback', 'createdAt'])
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.feedback is string
+        && request.resource.data.sessionId is string
+        && request.resource.data.userId is string;
+
       // Users can update only their own reviews
       allow update: if request.auth != null && 
                    request.auth.uid == resource.data.userId;

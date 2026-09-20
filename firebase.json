@@ -19,13 +19,8 @@
         "region": "us-central1"
       },
       {
-        "source": "/cf/sendEmail",
-        "function": "sendEmail",
-        "region": "us-central1"
-      },
-      {
-        "source": "/cf/sendWelcomeEmail",
-        "function": "sendWelcomeEmail",
+        "source": "/cf/verifyRegistrationCode",
+        "function": "verifyRegistrationCode",
         "region": "us-central1"
       },
       {
