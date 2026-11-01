@@ -20,4 +20,14 @@ const requireAuth = async (req, res, next) => {
   }
 }
 
-module.exports = { requireAuth }
+const requireAdmin = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({ success: false, message: 'Authentication required' })
+  }
+  if (req.user.admin !== true) {
+    return res.status(403).json({ success: false, message: 'Administrator access required' })
+  }
+  return next()
+}
+
+module.exports = { requireAuth, requireAdmin }

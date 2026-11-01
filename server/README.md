@@ -6,7 +6,9 @@ This is the backend API for the AlgoView project that handles LeetCode verificat
 
 - Proxy to LeetCode's API to fetch user submission history
 - Verification of problem completion with timestamp validation
-- Rate limiting and error handling
+- Helmet security headers and an allowlisted CORS policy
+- Rate limiting per client IP (100 requests / 15 min, 10 emails / hour)
+- JSON body cap of 100 kB and generic error responses
 
 ## Installation
 
@@ -30,6 +32,12 @@ SMTP_PASS=your-smtp-app-password
 # Optional overrides
 SUPPORT_TO_EMAIL=support@algoview.app
 SUPPORT_FROM_EMAIL=no-reply@algoview.app
+
+# Comma-separated origins allowed to call the API from a browser
+CORS_ORIGINS=https://algoview.me,http://localhost:5173
+
+# Keep at 1 behind a hosting proxy; set to false if exposed directly
+TRUST_PROXY=1
 ```
 
 3. Start the server:
@@ -90,6 +98,18 @@ Response:
 }
 ```
 
+### GET `/api/interview/admin/sessions`
+
+Returns all active interview sessions. Requires a Firebase ID token with the
+`admin` custom claim:
+
+```http
+Authorization: Bearer <firebase-id-token>
+```
+
+Grant the claim with `node scripts/grant-admin.js <email>` and have the user
+sign in again.
+
 ## Usage with Frontend
 
 The frontend communicates with this backend to verify problem completions by:
@@ -103,3 +123,4 @@ The frontend communicates with this backend to verify problem completions by:
 - This implementation uses LeetCode's unofficial GraphQL API
 - Requires users to have public profiles for verification to work
 - Subject to LeetCode's rate limits and API changes
+- Request logging records method and path only; bodies are never logged

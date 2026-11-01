@@ -1,6 +1,6 @@
 const express = require('express')
 const router = express.Router()
-const { requireAuth } = require('../middleware/auth')
+const { requireAuth, requireAdmin } = require('../middleware/auth')
 const {
   requestInterview,
   acceptInterview,
@@ -27,7 +27,7 @@ router.get('/accept', acceptInterview)
  * Get all active interview sessions (admin only)
  * ⚠️ IMPORTANT: This MUST come BEFORE /:sessionId route!
  */
-router.get('/admin/sessions', getAllSessions)
+router.get('/admin/sessions', requireAuth, requireAdmin, getAllSessions)
 
 /**
  * POST /api/interview/:sessionId/review

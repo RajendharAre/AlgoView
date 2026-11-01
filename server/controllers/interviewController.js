@@ -174,7 +174,6 @@ exports.requestInterview = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error processing interview request',
-      error: error.message,
     })
   }
 }
@@ -248,7 +247,6 @@ exports.acceptInterview = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error accepting interview',
-      error: error.message,
     })
   }
 }
@@ -279,7 +277,6 @@ exports.getInterviewSession = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error retrieving interview session',
-      error: error.message,
     })
   }
 }
@@ -320,7 +317,6 @@ exports.completeInterview = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error completing interview',
-      error: error.message,
     })
   }
 }
@@ -331,7 +327,6 @@ exports.completeInterview = async (req, res) => {
  */
 exports.getAllSessions = async (req, res) => {
   try {
-    // In production, check admin authentication here
     const sessions = Array.from(activeInterviews.values())
 
     res.status(200).json({
@@ -344,7 +339,6 @@ exports.getAllSessions = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error retrieving sessions',
-      error: error.message,
     })
   }
 }
@@ -425,7 +419,6 @@ exports.submitReview = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error submitting review',
-      error: error.message,
     })
   }
 }
