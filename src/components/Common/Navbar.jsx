@@ -203,6 +203,7 @@ const Navbar = () => {
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className="flex items-center space-x-2 focus:outline-none"
+                  aria-label="Open user menu"
                 >
                   {currentUser.photoURL ? (
                     <img

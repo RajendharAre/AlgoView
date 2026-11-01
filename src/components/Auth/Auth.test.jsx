@@ -2,6 +2,7 @@ import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { Provider } from 'react-redux'
+import { configureStore } from '@reduxjs/toolkit'
 import { BrowserRouter } from 'react-router-dom'
 import Auth from './Auth'
 
@@ -10,26 +11,25 @@ vi.mock('framer-motion', () => ({
   motion: {
     div: ({ children, ...props }) => <div {...props}>{children}</div>,
   },
+  AnimatePresence: ({ children }) => <div>{children}</div>,
   layoutId: vi.fn(),
 }))
 
-// Create a mock store
-const mockStore = {
-  getState: () => ({
-    user: {
-      currentUser: null,
-      loading: false,
-      error: null,
+const createMockStore = () =>
+  configureStore({
+    reducer: {
+      user: (state = { currentUser: null, loading: false, error: null }) => state,
     },
-  }),
-  subscribe: vi.fn(),
-  dispatch: vi.fn(),
-}
+  })
+
+// Both forms stay mounted; the inactive one is toggled with the `hidden` class.
+const panelFor = headingName =>
+  screen.getByRole('heading', { name: headingName }).closest('.w-full').parentElement
 
 describe('Auth Component', () => {
   const renderAuth = () => {
     return render(
-      <Provider store={mockStore}>
+      <Provider store={createMockStore()}>
         <BrowserRouter>
           <Auth />
         </BrowserRouter>
@@ -40,32 +40,45 @@ describe('Auth Component', () => {
   it('renders the Auth component with login form by default', () => {
     renderAuth()
 
-    expect(screen.getByText('Sign In')).toBeInTheDocument()
-    expect(screen.getByText('Sign Up')).toBeInTheDocument()
+    expect(panelFor('Welcome Back')).toHaveClass('block')
+    expect(panelFor('Create Account')).toHaveClass('hidden')
+    expect(screen.getByRole('button', { name: 'Sign Up' })).toBeInTheDocument()
   })
 
   it('switches to register form when Sign Up tab is clicked', () => {
     renderAuth()
 
-    // Click on Sign Up tab
-    fireEvent.click(screen.getByText('Sign Up'))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }))
 
-    // Check that we can still find both tabs
-    expect(screen.getByText('Sign In')).toBeInTheDocument()
-    expect(screen.getByText('Sign Up')).toBeInTheDocument()
+    expect(panelFor('Create Account')).toHaveClass('block')
+    expect(panelFor('Welcome Back')).toHaveClass('hidden')
   })
 
-  it('switches to login form when Sign In tab is clicked', () => {
+  it('switches to register form from the login form link', () => {
     renderAuth()
 
-    // First switch to register form
-    fireEvent.click(screen.getByText('Sign Up'))
+    fireEvent.click(screen.getByRole('button', { name: 'Create one' }))
 
-    // Then switch back to login form
-    fireEvent.click(screen.getByText('Sign In'))
+    expect(panelFor('Create Account')).toHaveClass('block')
+  })
 
-    // Check that we can still find both tabs
-    expect(screen.getByText('Sign In')).toBeInTheDocument()
-    expect(screen.getByText('Sign Up')).toBeInTheDocument()
+  it('switches back to login form from the register form link', () => {
+    renderAuth()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(panelFor('Welcome Back')).toHaveClass('block')
+    expect(panelFor('Create Account')).toHaveClass('hidden')
+  })
+
+  it('switches back to login form when Sign In tab is clicked', () => {
+    renderAuth()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }))
+    // The Sign In tab is rendered before the login form's submit button.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sign In' })[0])
+
+    expect(panelFor('Welcome Back')).toHaveClass('block')
   })
 })

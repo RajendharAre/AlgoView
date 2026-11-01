@@ -3,7 +3,7 @@ import styled from 'styled-components'
 
 const Loader = () => {
   return (
-    <StyledWrapper>
+    <StyledWrapper role="status" aria-label="Loading">
       <div className="spinner">
         <div />
         <div />

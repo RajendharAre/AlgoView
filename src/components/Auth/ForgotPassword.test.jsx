@@ -214,7 +214,7 @@ describe('ForgotPassword Component', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Reset Password' }))
 
-    expect(await screen.findByText('Passwords do not match.')).toBeInTheDocument()
+    expect(screen.getByText('Passwords do not match.')).toBeInTheDocument()
     const resetCalls = fetchMock.mock.calls.filter(([url]) => url === '/cf/resetUserPassword')
     expect(resetCalls).toHaveLength(0)
   })

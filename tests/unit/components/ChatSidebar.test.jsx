@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ChatSidebar } from '../../../src/pages/AI/components/ChatSidebar'
 import * as testUtils from '../../../tests/test-utils.jsx'
@@ -21,6 +21,7 @@ describe('ChatSidebar Component', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   describe('Chat List Display', () => {
@@ -276,10 +277,12 @@ describe('ChatSidebar Component', () => {
       })
     })
 
-    it('shows loading state on delete button when deleting', async () => {
+    it('shows loading state on delete button while deletion is pending', async () => {
       const chats = testUtils.testFixtures.chats.singleChat
+      // Keep the delete request pending so the in-flight state stays rendered.
+      mockHandlers.onDeleteChat.mockImplementation(() => new Promise(() => {}))
 
-      const { rerender } = render(
+      render(
         <ChatSidebar
           chats={chats}
           activeChatId={null}
@@ -290,18 +293,8 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      // Simulate deletion state
-      rerender(
-        <ChatSidebar
-          chats={chats}
-          activeChatId={null}
-          onSelectChat={mockHandlers.onSelectChat}
-          onCreateChat={mockHandlers.onCreateChat}
-          onDeleteChat={mockHandlers.onDeleteChat}
-          loading={false}
-          deletingChatId="chat-1"
-        />
-      )
+      await user.click(screen.getByLabelText('Delete chat'))
+      await user.click(screen.getByRole('button', { name: 'Delete' }))
 
       const deleteButton = screen.getByLabelText('Delete chat')
       expect(deleteButton).toBeDisabled()
@@ -386,15 +379,11 @@ describe('ChatSidebar Component', () => {
       expect(retryButton).toBeInTheDocument()
     })
 
-    it('reloads the page when retry button is clicked', async () => {
+    it('reloads the page when retry button is clicked', () => {
       const error = new Error('Network error')
       const reloadSpy = vi.fn()
-
-      Object.defineProperty(window.location, 'reload', {
-        configurable: true,
-        writable: true,
-        value: reloadSpy,
-      })
+      // jsdom exposes location.reload as non-configurable, so stub the global instead.
+      vi.stubGlobal('window', { location: { reload: reloadSpy } })
 
       render(
         <ChatSidebar
@@ -408,8 +397,7 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      const retryButton = screen.getByRole('button', { name: 'Reload' })
-      await user.click(retryButton)
+      fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
 
       expect(reloadSpy).toHaveBeenCalled()
     })

@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { ChatInput } from '../../../src/pages/AI/components/ChatInput'
@@ -292,19 +292,16 @@ describe('ChatInput Component', () => {
       expect(textarea.style.height).toBe('90px')
     })
 
-    it('textarea has maximum height limit', async () => {
+    it('textarea has maximum height limit', () => {
       render(<ControlledInput />)
 
       const textarea = screen.getByRole('textbox')
       Object.defineProperty(textarea, 'scrollHeight', { configurable: true, value: 500 })
 
-      // Type a very long message
-      const longText = 'A'.repeat(500)
-      await user.type(textarea, longText)
+      fireEvent.change(textarea, { target: { value: 'A'.repeat(500) } })
 
       // Should not exceed maximum height (200px)
-      const heightValue = parseInt(textarea.style.height)
-      expect(heightValue).toBeLessThanOrEqual(200)
+      expect(textarea.style.height).toBe('200px')
     })
   })
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { configureStore } from '@reduxjs/toolkit'
 import userSlice, {
   setUser,
   setLoading,
@@ -8,24 +9,19 @@ import userSlice, {
   signOut,
 } from '../../../../src/store/slices/userSlice'
 
-// Mock Firebase functions
-const mockCreateUserWithEmailAndPassword = vi.fn()
-const mockSignInWithEmailAndPassword = vi.fn()
-const mockGoogleAuthProvider = vi.fn()
-const mockGithubAuthProvider = vi.fn()
-const mockSignInWithPopup = vi.fn()
-const mockSignOut = vi.fn()
-const mockOnAuthStateChanged = vi.fn()
-
-vi.mock('firebase/auth', () => ({
-  createUserWithEmailAndPassword: (...args) => mockCreateUserWithEmailAndPassword(...args),
-  signInWithEmailAndPassword: (...args) => mockSignInWithEmailAndPassword(...args),
-  GoogleAuthProvider: mockGoogleAuthProvider,
-  GithubAuthProvider: mockGithubAuthProvider,
-  signInWithPopup: (...args) => mockSignInWithPopup(...args),
-  signOut: (...args) => mockSignOut(...args),
-  onAuthStateChanged: (...args) => mockOnAuthStateChanged(...args),
+// vi.hoisted keeps these visible to the hoisted vi.mock factory below.
+const firebaseMocks = vi.hoisted(() => ({
+  createUserWithEmailAndPassword: vi.fn(),
+  signInWithEmailAndPassword: vi.fn(),
+  GoogleAuthProvider: vi.fn(),
+  GithubAuthProvider: vi.fn(),
+  signInWithPopup: vi.fn(),
+  signOut: vi.fn(),
+  onAuthStateChanged: vi.fn(),
 }))
+
+vi.mock('firebase/auth', () => firebaseMocks)
+vi.mock('../../../../src/lib/firebase', () => ({ auth: {}, db: {} }))
 
 describe('userSlice', () => {
   const initialState = {
@@ -115,9 +111,9 @@ describe('userSlice', () => {
     })
   })
 
-  describe('extractUserData function', () => {
-    it('should extract serializable user data', () => {
-      const mockFirebaseUser = {
+  describe('loginUser thunk', () => {
+    it('stores a serializable snapshot of the Firebase user', async () => {
+      const firebaseUser = {
         uid: '123',
         email: 'test@example.com',
         displayName: 'Test User',
@@ -140,12 +136,12 @@ describe('userSlice', () => {
           lastSignInTime: '2023-01-02T00:00:00.000Z',
         },
       }
+      firebaseMocks.signInWithEmailAndPassword.mockResolvedValue({ user: firebaseUser })
 
-      // Import the extractUserData function from the actual slice
-      const { extractUserData } = require('../../../src/store/slices/userSlice')
-      const extractedData = extractUserData(mockFirebaseUser)
+      const store = configureStore({ reducer: { user: userSlice } })
+      await store.dispatch(loginUser({ email: 'test@example.com', password: 'secret123' }))
 
-      expect(extractedData).toEqual({
+      expect(store.getState().user.currentUser).toEqual({
         uid: '123',
         email: 'test@example.com',
         displayName: 'Test User',
@@ -170,10 +166,18 @@ describe('userSlice', () => {
       })
     })
 
-    it('should return null for null user', () => {
-      const { extractUserData } = require('../../../src/store/slices/userSlice')
-      const extractedData = extractUserData(null)
-      expect(extractedData).toBeNull()
+    it('maps Firebase error codes to a friendly message', async () => {
+      const error = Object.assign(new Error('Firebase: bad credential'), {
+        code: 'auth/invalid-credential',
+      })
+      firebaseMocks.signInWithEmailAndPassword.mockRejectedValue(error)
+
+      const store = configureStore({ reducer: { user: userSlice } })
+      await store.dispatch(loginUser({ email: 'test@example.com', password: 'wrong' }))
+
+      expect(store.getState().user.error).toBe(
+        'Invalid email or password. Please check your credentials and try again.'
+      )
     })
   })
 })

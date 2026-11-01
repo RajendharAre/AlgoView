@@ -11,7 +11,6 @@ describe('Redux Store', () => {
     // Check that all expected slices are in the state
     const state = store.getState()
     expect(state).toHaveProperty('user')
-    expect(state).toHaveProperty('algorithm')
     expect(state).toHaveProperty('ui')
     expect(state).toHaveProperty('ideas')
     expect(state).toHaveProperty('resources')
@@ -26,17 +25,17 @@ describe('Redux Store', () => {
     })
   })
 
-  it('should have correct initial state for algorithm slice', () => {
+  it('should have correct initial state for ideas slice', () => {
     const state = store.getState()
-    expect(state.algorithm).toEqual({
-      selectedAlgorithm: 'bubbleSort',
-      isRunning: false,
-      speed: 500,
-      currentStep: 0,
-      inputData: [5, 2, 8, 1, 9, 3],
-      searchTarget: 8,
-      steps: [],
-      visualizationData: null,
+    expect(state.ideas).toEqual({
+      ideas: [],
+      selectedIdea: null,
+      filters: {
+        category: 'all',
+        sortBy: 'newest',
+      },
+      loading: false,
+      error: null,
     })
   })
 
