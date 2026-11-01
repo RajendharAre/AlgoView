@@ -15,7 +15,6 @@ import {
   doc,
   updateDoc,
   serverTimestamp,
-  getDoc,
 } from 'firebase/firestore'
 import { onAuthStateChanged } from 'firebase/auth'
 import { db, auth } from '../../../lib/firebase'
@@ -43,9 +42,7 @@ export function useChatHistoryFirebase(currentUser) {
   // Refs for cleanup and state tracking
   const chatsUnsubscribeRef = useRef(null)
   const messagesUnsubscribeRef = useRef(null)
-  const isInitializedRef = useRef(false)
   const activeChatIdRef = useRef(activeChatId)
-  const pendingMessagesRef = useRef(new Map())
 
   // Update ref when activeChatId changes
   useEffect(() => {

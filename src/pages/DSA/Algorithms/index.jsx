@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import {
   Search,
   Filter,
@@ -18,6 +18,7 @@ import AlgorithmCard from '../../../components/DSA/AlgorithmCard'
 import StyledDropdown from '../../../components/Common/StyledDropdown'
 import { ALGORITHMS, ALGORITHM_CATEGORIES } from '../../../utils/algorithmConstants'
 import useDebounce from '../../../hooks/useDebounce'
+import { motion } from 'framer-motion'
 
 const DSAAlgorithms = () => {
   const [searchTerm, setSearchTerm] = useState('')
@@ -186,7 +187,7 @@ const DSAAlgorithms = () => {
 
       {/* Algorithms Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {currentAlgorithms.map((algorithm, index) => (
+        {currentAlgorithms.map(algorithm => (
           <AlgorithmCard key={algorithm.id} algorithm={algorithm} />
         ))}
       </div>

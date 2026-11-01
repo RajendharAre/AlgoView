@@ -18,10 +18,7 @@ import {
   AlertTriangle,
   Star,
 } from 'lucide-react'
-import {
-  validateProblemSolved,
-  LeetCodeUnavailableError,
-} from '../../../services/leetcodeService'
+import { validateProblemSolved, LeetCodeUnavailableError } from '../../../services/leetcodeService'
 import { useAuth } from '../../../hooks/useAuth'
 import { useProfile } from '../../../hooks/useProfile'
 import { doc, setDoc, getDoc, onSnapshot, updateDoc, deleteField } from 'firebase/firestore'

@@ -172,7 +172,7 @@ const HeapSortVisualization = () => {
   }
 
   // Helper to calculate tree node positions
-  const getNodePos = (index, total) => {
+  const getNodePos = (index, _total) => {
     const level = Math.floor(Math.log2(index + 1))
     const itemsInLevel = Math.pow(2, level)
     const posInLevel = index - (itemsInLevel - 1)

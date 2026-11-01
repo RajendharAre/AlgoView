@@ -40,12 +40,12 @@ if (availableUrls.length === 0) {
 }
 
 // Replace placeholders intelligently
-content = content.replace(placeholderPattern, () => {
+content = content.replace(placeholderPattern, match => {
   if (urlIndex < availableUrls.length) {
     replacementCount++
     return availableUrls[urlIndex++]
   }
-  return arguments[0]
+  return match
 })
 
 // Check if anything was replaced

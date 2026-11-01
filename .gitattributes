@@ -1,0 +1,16 @@
+# Normalize text files in the repository. The checkout keeps LF on every
+# platform so ESLint/Prettier see the same bytes everywhere.
+* text=auto eol=lf
+
+# Keep binary assets untouched.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary

@@ -1,9 +1,7 @@
-/**
+import { motion } from 'framer-motion' /**
  * Typing indicator component for AI responses
  * Shows animated dots when AI is processing a response
  */
-
-import { motion } from 'framer-motion'
 
 /**
  * Typing indicator component

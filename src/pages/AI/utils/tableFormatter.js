@@ -19,7 +19,6 @@ export function formatProblemTable(content) {
   if (lines.length < 3) return content // Need header, separator, at least one data row
 
   const headerLine = lines[0]
-  const separatorLine = lines[1]
 
   // Expected columns in order
   const expectedColumns = [
@@ -102,16 +101,4 @@ function parseTableRow(line) {
 function padCell(text, minWidth) {
   text = String(text).substring(0, 50) // Limit cell content width
   return text.padEnd(minWidth, ' ')
-}
-
-/**
- * Validate if a cell contains a valid URL
- */
-function isValidUrl(string) {
-  try {
-    new URL(string)
-    return true
-  } catch (_) {
-    return false
-  }
 }

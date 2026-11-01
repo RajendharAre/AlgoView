@@ -66,7 +66,7 @@ export async function addMessage(userId, chatId, messageData) {
  * @param {number} limitCount - Number of messages to fetch (default: 50)
  * @returns {Function} Unsubscribe function
  */
-export function subscribeToMessages(userId, chatId, callback, limitCount = 50) {
+export function subscribeToMessages(userId, chatId, callback, _limitCount = 50) {
   try {
     const messagesRef = collection(db, 'users', userId, 'chats', chatId, 'messages')
     const q = query(

@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import Navbar from './Common/Navbar'
 import Footer from './Common/Footer'
 import NotificationBanner from './Common/NotificationBanner'

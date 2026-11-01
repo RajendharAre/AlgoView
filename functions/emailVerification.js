@@ -61,7 +61,10 @@ export function resolveVerificationSendRequest(doc, data, resend) {
   if (hasActiveCode && resend) {
     const resendCount = (data.resendCount || 0) + 1
     if (resendCount > MAX_VERIFY_RESENDS) {
-      return { action: 'blocked', message: 'Maximum resend attempts reached. Please sign up again.' }
+      return {
+        action: 'blocked',
+        message: 'Maximum resend attempts reached. Please sign up again.',
+      }
     }
     return { action: 'send', resendCount }
   }

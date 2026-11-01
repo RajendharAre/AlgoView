@@ -74,7 +74,7 @@ const SearchAndSort = ({
           {/* Dropdown Menu */}
           {isDropdownOpen && (
             <div className="absolute right-0 top-full mt-1.5 w-full sm:w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-20 overflow-hidden py-1">
-              {SORT_OPTIONS.map((option, idx) => (
+              {SORT_OPTIONS.map(option => (
                 <button
                   key={option.value}
                   onClick={() => {

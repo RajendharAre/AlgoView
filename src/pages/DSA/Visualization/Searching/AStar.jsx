@@ -7,7 +7,6 @@ import {
   GRID_SIZE,
   SPEEDS,
   heuristic,
-  initializeGrid,
   getNeighbors,
   reconstructPath,
 } from './utils/astarUtils'

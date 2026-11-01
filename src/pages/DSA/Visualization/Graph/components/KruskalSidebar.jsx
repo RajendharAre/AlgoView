@@ -28,7 +28,6 @@ const KruskalSidebar = memo(
     onSpeedChange,
     onModeChange,
     onRunAlgorithm,
-    onReset,
     onSample,
     onClear,
     currentStep,

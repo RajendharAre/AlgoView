@@ -6,7 +6,6 @@ import {
   orderBy,
   addDoc,
   updateDoc,
-  deleteDoc,
   doc,
   getDoc,
 } from 'firebase/firestore'

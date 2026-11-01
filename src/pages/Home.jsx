@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -22,25 +22,9 @@ import {
   GraduationCap,
   UserRound,
 } from 'lucide-react'
-import {
-  SiThealgorithms,
-  SiGoogle,
-  SiAmazon,
-  SiMeta,
-  SiNetflix,
-  SiAdobe,
-  SiAccenture,
-  SiGoldmansachs,
-  SiSpotify,
-  SiApple,
-  SiTesla,
-  SiTcs,
-  SiInfosys,
-  SiWipro,
-  SiCisco,
-  SiFlipkart,
-} from 'react-icons/si'
+import { SiThealgorithms } from 'react-icons/si'
 import { APP_COLORS, APP_SHADOWS } from '../constants/sitePalette'
+import { motion } from 'framer-motion'
 
 const COLORS = APP_COLORS
 const SHADOWS = APP_SHADOWS
@@ -245,25 +229,6 @@ const Home = () => {
     { id: 1, value: 24, label: 'Algorithms', suffix: '+' },
     { id: 2, value: 100, label: 'Users', suffix: '+' },
     { id: 3, value: 50, label: 'Visualizations', suffix: '+' },
-  ]
-
-  // Company logos data
-  const companyLogos = [
-    { name: 'Google', icon: SiGoogle },
-    { name: 'Meta', icon: SiMeta },
-    { name: 'Apple', icon: SiApple },
-    { name: 'Amazon', icon: SiAmazon },
-    { name: 'Netflix', icon: SiNetflix },
-    { name: 'Tesla', icon: SiTesla },
-    { name: 'Adobe', icon: SiAdobe },
-    { name: 'Accenture', icon: SiAccenture },
-    { name: 'Goldman Sachs', icon: SiGoldmansachs },
-    { name: 'Spotify', icon: SiSpotify },
-    { name: 'TCS', icon: SiTcs },
-    { name: 'Infosys', icon: SiInfosys },
-    { name: 'Wipro', icon: SiWipro },
-    { name: 'Cisco', icon: SiCisco },
-    { name: 'Flipkart', icon: SiFlipkart },
   ]
 
   // Features data

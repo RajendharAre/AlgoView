@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import { Star, Gift, Trophy, TrendingUp } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 
 const DSARewards = () => {
   const [activeTab, setActiveTab] = useState('overview')

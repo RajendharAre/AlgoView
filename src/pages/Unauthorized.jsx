@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion'
 import { ShieldAlert, Home, LogIn } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 
 const Unauthorized = () => {
   return (

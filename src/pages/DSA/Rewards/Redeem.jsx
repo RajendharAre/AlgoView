@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import { Gift, Star, ShoppingCart, CreditCard } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const DSARewardsRedeem = () => {
   const [selectedItem, setSelectedItem] = useState(null)

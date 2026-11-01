@@ -12,7 +12,6 @@
 
 const fs = require('fs')
 const path = require('path')
-const readline = require('readline')
 
 const mappingPath = path.join(__dirname, '../firebase-image-mapping.json')
 const sampleDataPath = path.join(__dirname, '../src/utils/sampleData.js')

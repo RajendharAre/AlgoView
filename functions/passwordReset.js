@@ -105,7 +105,11 @@ export async function validateResetCode(db, email, code) {
     const attempts = (data.attempts || 0) + 1
     if (attempts >= MAX_CODE_ATTEMPTS) {
       await resetDoc.ref.delete()
-      return { ok: false, status: 429, message: 'Too many failed attempts. Please request a new code.' }
+      return {
+        ok: false,
+        status: 429,
+        message: 'Too many failed attempts. Please request a new code.',
+      }
     }
     await resetDoc.ref.update({ attempts })
     return {

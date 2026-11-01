@@ -19,7 +19,7 @@ import { motion } from 'framer-motion'
  * Displays algorithm information with difficulty level, complexity, and visual indicators
  */
 const AlgorithmCard = ({
-  id,
+  id: _id,
   name,
   category,
   description,

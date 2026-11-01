@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import { Send, Tag, User } from 'lucide-react'
 import { useAuth } from '../../../hooks/useAuth'
 import { db } from '../../../lib/firebase'
 import { doc, setDoc } from 'firebase/firestore'
 import { serverTimestamp } from 'firebase/firestore'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 
 const DSADiscussionNew = () => {
   const [title, setTitle] = useState('')

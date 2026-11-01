@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { Code, Play, Save, Upload, Download, Settings, BookOpen, Target } from 'lucide-react'
 
 const DSAPractice = () => {

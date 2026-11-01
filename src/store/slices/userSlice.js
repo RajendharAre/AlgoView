@@ -246,7 +246,7 @@ const userSlice = createSlice({
       .addCase(initializeAuthListener.pending, state => {
         state.loading = true
       })
-      .addCase(initializeAuthListener.fulfilled, state => {
+      .addCase(initializeAuthListener.fulfilled, () => {
         // Loading state is handled in the thunk
       })
       .addCase(initializeAuthListener.rejected, state => {

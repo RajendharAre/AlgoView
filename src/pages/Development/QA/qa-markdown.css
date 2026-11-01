@@ -66,8 +66,13 @@
   line-height: 1.65;
   color: #495057;
 }
-.qa-markdown-content ul li::marker { color: #343a40; }
-.qa-markdown-content ol li::marker { color: #343a40; font-weight: 600; }
+.qa-markdown-content ul li::marker {
+  color: #343a40;
+}
+.qa-markdown-content ol li::marker {
+  color: #343a40;
+  font-weight: 600;
+}
 
 /* ── Inline code ───────────────────────────────────────── */
 .qa-markdown-content code {
@@ -144,7 +149,9 @@
   text-decoration: none;
   font-weight: 500;
   border-bottom: 1px solid rgba(25, 113, 194, 0.3);
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 .qa-markdown-content a:hover {
   color: #1864ab;
@@ -152,8 +159,14 @@
 }
 
 /* ── Strong / emphasis ─────────────────────────────────── */
-.qa-markdown-content strong { font-weight: 700; color: #212529; }
-.qa-markdown-content em     { font-style: italic; color: #6c757d; }
+.qa-markdown-content strong {
+  font-weight: 700;
+  color: #212529;
+}
+.qa-markdown-content em {
+  font-style: italic;
+  color: #6c757d;
+}
 
 /* ── Tables ────────────────────────────────────────────── */
 .qa-markdown-content .qa-markdown-table {

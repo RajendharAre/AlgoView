@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { MessageCircle, ThumbsUp, Share2, Bookmark, MoreHorizontal, User } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const DSADiscussionDetail = () => {
   const { discussionId } = useParams()

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { FaArrowLeft, FaUsers } from 'react-icons/fa'
 import CommunityCard from './CommunityCard'
 import CommunityFilters from './CommunityFilters'
@@ -10,6 +10,7 @@ import {
   getCommunityCategories,
   filterCommunities,
 } from '../../../utils/communityConfig'
+import { motion } from 'framer-motion'
 
 // Semantic color tokens — matches Development Hub grayscale palette
 const COLORS = {

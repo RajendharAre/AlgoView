@@ -17,7 +17,7 @@ const PageRank = () => {
 
   // Algorithm State
   const [isRunning, setIsRunning] = useState(false)
-  const [iteration, setIteration] = useState(0)
+  const [, setIteration] = useState(0)
   const [activeNode, setActiveNode] = useState(null)
   const [pulseEdge, setPulseEdge] = useState(null) // {u, v}
 

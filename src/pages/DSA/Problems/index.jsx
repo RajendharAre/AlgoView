@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import { Search, Filter, BookOpen, Target, Trophy, Users } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const DSAProblems = () => {
-  const [searchTerm, setSearchTerm] = useState('')
   const [selectedSheet, setSelectedSheet] = useState('all')
 
   const problemSheets = [

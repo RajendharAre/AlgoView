@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+
 import { Bell, Lock, Globe, Save, AlertCircle, CheckCircle, Loader } from 'lucide-react'
 import { MdOutlinePrivacyTip } from 'react-icons/md'
 import { useAuth } from '../hooks/useAuth'
 import { doc, updateDoc, getDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
+import { motion } from 'framer-motion'
 
 const Settings = () => {
   const { user } = useAuth()

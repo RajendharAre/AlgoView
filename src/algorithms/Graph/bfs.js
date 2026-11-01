@@ -4,9 +4,6 @@
 
 // Generator function for BFS visualization steps
 export function* bfs(graph, startNodeId) {
-  const visited = new Set()
-  const traversalOrder = []
-
   // If no start node is provided, use the first node in the graph
   let actualStartNodeId = startNodeId
   if (!actualStartNodeId && graph.nodes.length > 0) {

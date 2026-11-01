@@ -80,7 +80,7 @@ export const validateProblemSolved = async (username, problemSlug, sessionTimest
 /**
  * Development-only fixtures. Reachable only when VITE_USE_LEETCODE_MOCK=true.
  */
-export const mockFetchRecentSubmissions = async username => {
+export const mockFetchRecentSubmissions = async _username => {
   await new Promise(resolve => setTimeout(resolve, 1000))
 
   return [

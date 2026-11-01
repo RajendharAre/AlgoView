@@ -11,13 +11,11 @@ console.log('='.repeat(80))
 let totalVideos = videosConfig.length
 let videosWithThumbnails = 0
 let videosWithoutThumbnails = 0
-let invalidVideoIds = 0
 let missingThumbnails = []
 let invalidIds = []
 
 // Test each video
 videosConfig.forEach((video, index) => {
-  const hasTitle = !!video.title
   const hasThumbnail = !!video.thumbnail && video.thumbnail.startsWith('http')
   const hasVideoUrl = !!video.videoUrl
 

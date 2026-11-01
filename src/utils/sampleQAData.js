@@ -1542,10 +1542,11 @@ export const filterQAData = ({
     case 'newest':
       filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       break
-    case 'difficulty':
+    case 'difficulty': {
       const diffOrder = { Beginner: 0, Intermediate: 1, Advanced: 2 }
       filtered.sort((a, b) => diffOrder[a.difficulty] - diffOrder[b.difficulty])
       break
+    }
     default:
       break
   }

@@ -9,7 +9,6 @@ const DirectedGraphCanvas = ({
   finalPath,
   distances,
   startNodeId,
-  handleCanvasClick,
   handleNodeClick,
   svgRef,
 }) => {

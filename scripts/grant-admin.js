@@ -36,9 +36,7 @@ initializeApp({ credential: cert(JSON.parse(fs.readFileSync(serviceAccountPath, 
 const auth = getAuth()
 
 try {
-  const user = target.includes('@')
-    ? await auth.getUserByEmail(target)
-    : await auth.getUser(target)
+  const user = target.includes('@') ? await auth.getUserByEmail(target) : await auth.getUser(target)
 
   await auth.setCustomUserClaims(user.uid, revoke ? { admin: false } : { admin: true })
 

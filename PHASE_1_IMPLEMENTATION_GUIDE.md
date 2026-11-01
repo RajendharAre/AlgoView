@@ -5,7 +5,7 @@
 **Target Launch:** March 27, 2026 (6 weeks)  
 **Theme:** White/Clean (Dark mode in future)  
 **Payment:** Stripe integration (Premium later)  
-**Build Priority:** Tutorials → Code Examples → Videos → Docs → Community → Q&A  
+**Build Priority:** Tutorials → Code Examples → Videos → Docs → Community → Q&A
 
 ---
 
@@ -160,11 +160,13 @@ src/services/
 ### Week 1-2: Setup & Database
 
 **Completed:**
+
 - [x] Technology decisions (Stripe, white theme, tutorials first)
 - [x] Database schema design
 - [x] Component architecture planning
 
 **To Do (This Week):**
+
 - [ ] Create component folder structure
 - [ ] Setup Firestore collections
 - [ ] Create sample tutorial data (minimum 10 tutorials)
@@ -237,6 +239,7 @@ Rating Colors:
 ## FEATURES CHECKLIST
 
 ### Tutorials Section (Week 3)
+
 - [ ] Display list of tutorials
 - [ ] Show tutorial title, description, category, difficulty, duration
 - [ ] Show author and rating
@@ -251,7 +254,8 @@ Rating Colors:
 - [ ] Responsive cards layout
 
 ### Code Examples (Week 4)
-- [ ] Display code examples  
+
+- [ ] Display code examples
 - [ ] Code syntax highlighting
 - [ ] Copy to clipboard button
 - [ ] Show programming language
@@ -262,6 +266,7 @@ Rating Colors:
 - [ ] Rating system
 
 ### Video Courses (Week 4)
+
 - [ ] Display video cards
 - [ ] Show platform (YouTube, Udemy, etc)
 - [ ] Thumbnail preview
@@ -271,6 +276,7 @@ Rating Colors:
 - [ ] Rating system
 
 ### Documentation Links (Week 4)
+
 - [ ] Display documentation cards
 - [ ] Categorize by technology
 - [ ] External links
@@ -279,6 +285,7 @@ Rating Colors:
 - [ ] Search functionality
 
 ### Community Links (Week 5)
+
 - [ ] Display community platforms
 - [ ] Show member count
 - [ ] Direct links to communities
@@ -286,6 +293,7 @@ Rating Colors:
 - [ ] Description
 
 ### Q&A Section (Week 5)
+
 - [ ] Popular questions display
 - [ ] Search questions
 - [ ] Filter by category
@@ -336,4 +344,3 @@ Rating Colors:
 - [ ] Clean, professional UI
 - [ ] Ready for premium integration
 - [ ] 10+ samples in each section
-

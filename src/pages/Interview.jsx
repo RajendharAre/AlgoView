@@ -141,14 +141,12 @@ const Interview = () => {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
         console.error('❌ Response error:', errorData)
-        throw new Error(
-          errorData.message || `Server error: ${response.status}`
-        )
+        throw new Error(errorData.message || `Server error: ${response.status}`)
       }
 
       const data = await response.json()
       console.log('✅ Interview request successful:', data)
-      
+
       setSessionId(data.sessionId)
       setMeetLink(data.meetLink)
       setStatus('waiting')
@@ -658,8 +656,12 @@ const Interview = () => {
             borderColor: COLORS.border.light,
             opacity: reviewSubmitting ? 0.6 : 1,
           }}
-          onMouseEnter={e => !reviewSubmitting && (e.currentTarget.style.backgroundColor = COLORS.bg.secondary)}
-          onMouseLeave={e => !reviewSubmitting && (e.currentTarget.style.backgroundColor = 'transparent')}
+          onMouseEnter={e =>
+            !reviewSubmitting && (e.currentTarget.style.backgroundColor = COLORS.bg.secondary)
+          }
+          onMouseLeave={e =>
+            !reviewSubmitting && (e.currentTarget.style.backgroundColor = 'transparent')
+          }
         >
           Skip
         </button>
@@ -709,7 +711,9 @@ const Interview = () => {
       console.log('✅ Review ID:', data.reviewId)
 
       // Show success message and reset
-      alert(`Thank you for your review! 🙏\n\nYour feedback helps us improve our interview process.\n\nReview saved with ID: ${data.reviewId}`)
+      alert(
+        `Thank you for your review! 🙏\n\nYour feedback helps us improve our interview process.\n\nReview saved with ID: ${data.reviewId}`
+      )
       setSelectedType(null)
       setStatus('selection')
       setTimeLeft(300)
@@ -795,7 +799,7 @@ const Interview = () => {
           <CheckCircle className="h-5 w-5" />
           Start Interview
         </a>
-        
+
         <button
           onClick={() => {
             setStatus('review')

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, CheckCircle, Search, Star, User, BookOpen } from 'lucide-react'
-import { validateProblemSolved, fetchRecentSubmissions } from '../../../services/leetcodeService'
+import { validateProblemSolved } from '../../../services/leetcodeService'
 import { useAuth } from '../../../hooks/useAuth'
 import { useProfile } from '../../../hooks/useProfile'
 import { doc, setDoc, getDoc, onSnapshot, updateDoc, deleteField } from 'firebase/firestore'
@@ -26,7 +26,7 @@ const DIFFICULTY_ORDER = {
 const PracticeRefactored = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { profile, getLeetCodeUsername } = useProfile(user?.uid)
+  const { getLeetCodeUsername } = useProfile(user?.uid)
 
   // State Management
   const [allProblems, setAllProblems] = useState([])

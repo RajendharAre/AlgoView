@@ -107,8 +107,8 @@ export const delay = ms => {
  * @param {Function} algorithmFn - The algorithm function to wrap
  * @returns {Function} Generator function that yields steps
  */
-export const algorithmGenerator = algorithmFn => {
-  return function* (...args) {
+export const algorithmGenerator = _algorithmFn => {
+  return function* (..._args) {
     // This is a template that algorithm implementations should follow
     // Actual implementations will have their own specific logic
     yield createStep([], {

@@ -1,9 +1,10 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { usePageMeta } from '../hooks/usePageMeta'
 import { FaBook, FaCode, FaVideo, FaFileAlt, FaUsers, FaQuestionCircle } from 'react-icons/fa'
 import { APP_COLORS } from '../constants/sitePalette'
+import { motion } from 'framer-motion'
 
 const COLORS = APP_COLORS
 

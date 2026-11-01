@@ -1,6 +1,6 @@
 import React, { memo, useEffect } from 'react'
 import { FaTimes, FaExternalLinkAlt, FaSpinner } from 'react-icons/fa'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 
 /**
  * DocumentationViewer Component
@@ -8,16 +8,10 @@ import { motion, AnimatePresence } from 'framer-motion'
  * Handles both embedded iframe content and opening external links
  */
 const DocumentationViewer = memo(({ isOpen, onClose, documentation, isLoading }) => {
-  // Early returns BEFORE any hooks
-  if (!documentation || !isOpen || !documentation.embedAllowed) {
-    return null
-  }
-
-  const { title, description, docUrl } = documentation
-
-  // Now we can safely call hooks (always in same order)
   // Close on escape key
   useEffect(() => {
+    if (!isOpen || !documentation || !documentation.embedAllowed) return undefined
+
     const handleEscape = e => {
       if (e.key === 'Escape') {
         onClose()
@@ -31,7 +25,13 @@ const DocumentationViewer = memo(({ isOpen, onClose, documentation, isLoading })
       document.removeEventListener('keydown', handleEscape)
       document.body.style.overflow = 'unset'
     }
-  }, [onClose])
+  }, [documentation, isOpen, onClose])
+
+  if (!documentation || !isOpen || !documentation.embedAllowed) {
+    return null
+  }
+
+  const { title, description, docUrl } = documentation
 
   return (
     <AnimatePresence>

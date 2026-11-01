@@ -4,7 +4,6 @@ This directory contains feature-specific modules that may be developed in the fu
 
 ## Structure
 
-
 ## Purpose
 
 Each feature directory will contain:

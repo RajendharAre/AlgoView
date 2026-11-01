@@ -10,10 +10,10 @@ import { motion } from 'framer-motion'
  */
 const VideoCard = memo(({ video, onPlay, accentColor = '#343a40' }) => {
   const [imageLoaded, setImageLoaded] = useState(false)
-  const [imageError, setImageError] = useState(false)
+  const [, setImageError] = useState(false)
   const [currentThumbnailIndex, setCurrentThumbnailIndex] = useState(0)
 
-  const { id, title, thumbnail, description } = video
+  const { title, thumbnail, description } = video
 
   // Build fallback thumbnail URLs for YouTube
   const generateThumbnailUrls = () => {

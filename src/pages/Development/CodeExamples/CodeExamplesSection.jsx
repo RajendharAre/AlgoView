@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+
 import CodeCard from './CodeCard'
 import { useContentFilter, usePagination } from '../../hooks/useContentFilter'
 import { sampleCodeExamples } from '../../utils/sampleData'
+import { motion } from 'framer-motion'
 
 export default function CodeExamplesSection() {
   const [codeExamples, setCodeExamples] = useState([])

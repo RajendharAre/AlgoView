@@ -1,9 +1,5 @@
 // Generator function for DFS visualization steps
 export function* dfs(graph, startNodeId) {
-  const visited = new Set()
-  const traversalOrder = []
-  const callStack = []
-
   // If no start node is provided, use the first node in the graph
   let actualStartNodeId = startNodeId
   if (!actualStartNodeId && graph.nodes.length > 0) {

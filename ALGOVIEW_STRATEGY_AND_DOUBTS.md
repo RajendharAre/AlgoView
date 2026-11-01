@@ -40,6 +40,7 @@ Current AlgoView Stack:
 **Decision:** KEEP USING FIREBASE
 
 **Why Firebase is Good for AlgoView:**
+
 - Scalable from MVP to 100k+ users
 - No server maintenance burden
 - Built-in security & authentication
@@ -69,6 +70,7 @@ Phase 1 Strategy (PERFECT):
 ```
 
 **Why This Approach is Smart:**
+
 - ✅ Users engage even without AI features
 - ✅ See what users actually want
 - ✅ No expensive API costs initially
@@ -79,6 +81,7 @@ Phase 1 Strategy (PERFECT):
 - ✅ Foundation for future enhancements
 
 **Expected Outcome Phase 1:**
+
 - 5,000-10,000 users
 - ₹5,000-20,000/month revenue (premium)
 - Strong UX foundation
@@ -132,6 +135,7 @@ Phase 3 (AI launch): ₹1000-3000
 ```
 
 **You'll ALWAYS PROFIT because:**
+
 - Premium revenue >> Firebase costs
 - At 5000 users with 10% premium: ₹20,000 revenue vs ₹1000 cost
 
@@ -198,6 +202,7 @@ $ V1 Premium Revenue (₹20,000)
 ```
 
 **Why This Model Works:**
+
 - ✅ Users paid access basic algorithms free
 - ✅ Premium unlocks advanced features
 - ✅ Clear value proposition
@@ -883,6 +888,7 @@ WHY NOT POSTGRESQL YET:
 ## STRATEGY OVERVIEW
 
 ### Current Status
+
 - **Phase:** 1 (Planning & Setup)
 - **Timeline:** 6-8 weeks to launch MVP
 - **Team Size:** Solo developer (can add freelancers)
@@ -890,17 +896,19 @@ WHY NOT POSTGRESQL YET:
 - **Goal:** 5,000-10,000 users with ₹5,000-20,000/month revenue
 
 ### Core Strategy
+
 1. **Build Phase 1:** Beautiful, organized basic features (no AI)
 2. **Launch & Monetize:** Premium subscription model
 3. **Build Phase 2:** AI integration (funded by Phase 1 revenue)
 4. **Scale:** Use revenue to grow team and platform
 
 ### Key Decisions Made
+
 ✅ Keep Firebase as backend (not switching to PostgreSQL)  
 ✅ Implement premium subscription model ($4.99/month)  
 ✅ Focus on UI/UX in Phase 1  
 ✅ Phase 2 AI will be funded by Phase 1 revenue  
-✅ Multiple income streams for sustainability  
+✅ Multiple income streams for sustainability
 
 ---
 
@@ -909,6 +917,7 @@ WHY NOT POSTGRESQL YET:
 ### PHASE 1: FOUNDATION (6-8 weeks) - NOW
 
 **Week 1-2: Setup & Planning**
+
 - [ ] Design comprehensive database schema
 - [ ] Design premium feature toggle system
 - [ ] Create subscription tier architecture
@@ -916,6 +925,7 @@ WHY NOT POSTGRESQL YET:
 - [ ] Design Figma mockups for all sections
 
 **Week 3-5: Core Features Development**
+
 - [ ] Tutorials section (search, filter, categories)
 - [ ] Code examples (syntax highlight, copy button)
 - [ ] Video organization & embedding
@@ -924,6 +934,7 @@ WHY NOT POSTGRESQL YET:
 - [ ] Q&A section framework
 
 **Week 6-8: Polish & Launch**
+
 - [ ] Premium subscription integration (Stripe/Razorpay)
 - [ ] Payment processing setup
 - [ ] UI/UX refinement
@@ -933,6 +944,7 @@ WHY NOT POSTGRESQL YET:
 - [ ] **LAUNCH MVP**
 
 **Expected Results Phase 1:**
+
 - First 5,000 users
 - ₹5,000-20,000/month revenue
 - Fast, clean platform
@@ -943,6 +955,7 @@ WHY NOT POSTGRESQL YET:
 ### PHASE 2: MONETIZATION & GROWTH (Months 2-4)
 
 **Immediate Post-Launch:**
+
 - [ ] A/B test premium features
 - [ ] Optimize conversion rate (goal: 10-15%)
 - [ ] Gather user feedback
@@ -950,6 +963,7 @@ WHY NOT POSTGRESQL YET:
 - [ ] Implement user suggestions
 
 **Growth Activities:**
+
 - [ ] Social media marketing
 - [ ] Community building
 - [ ] Referral system
@@ -957,6 +971,7 @@ WHY NOT POSTGRESQL YET:
 - [ ] Guest posts & partnerships
 
 **Platform Improvements:**
+
 - [ ] Add more tutorials
 - [ ] Expand code examples
 - [ ] Add more video courses
@@ -964,6 +979,7 @@ WHY NOT POSTGRESQL YET:
 - [ ] Achievements & gamification
 
 **Target End of Phase 2:**
+
 - 10,000+ users
 - 1000-1500 premium subscribers
 - ₹30,000-50,000/month revenue
@@ -974,11 +990,13 @@ WHY NOT POSTGRESQL YET:
 ### PHASE 3: AI INTEGRATION (Months 5-8) - Funded by Phase 1&2 Revenue
 
 **Revenue Reinvestment:**
+
 - Total monthly revenue: ₹30,000-50,000
 - Allocate for AI development: ₹20,000-30,000
 - Remaining for operations: ₹10,000-20,000
 
 **Technical Implementation:**
+
 - [ ] Setup Ollama locally (free LLM)
 - [ ] Setup Milvus (free vector database)
 - [ ] Implement RAG pipeline
@@ -987,6 +1005,7 @@ WHY NOT POSTGRESQL YET:
 - [ ] Add smart recommendations
 
 **New Features:**
+
 - [ ] "Chat with documentation" feature
 - [ ] AI code explanation
 - [ ] Smart learning paths
@@ -994,12 +1013,14 @@ WHY NOT POSTGRESQL YET:
 - [ ] AI interview prep
 
 **Marketing Phase 2:**
+
 - [ ] Announce AI features
 - [ ] Premium tier upgrade (₹599)
 - [ ] Premium feature expansion
 - [ ] Increase conversion rate
 
 **Target End of Phase 3:**
+
 - 50,000+ users
 - 5,000-7,500 premium subscribers
 - ₹150,000-250,000/month revenue
@@ -1067,6 +1088,7 @@ YOU'LL ALWAYS PROFIT!
 ### Pricing Strategy
 
 **Free Tier:**
+
 - 15-day full access trial
 - Then: Basic algorithms (Arrays, Sorting, Strings)
 - Community access
@@ -1074,6 +1096,7 @@ YOU'LL ALWAYS PROFIT!
 - Ad-supported
 
 **Premium Subscription:**
+
 - Price: ₹399/month or $4.99/month
 - Advanced algorithms: Graphs, Trees, DP, Backtracking
 - All visualizations
@@ -1083,6 +1106,7 @@ YOU'LL ALWAYS PROFIT!
 - Early feature access
 
 **Projected Conversions:**
+
 ```
 Users      Free%   Premium%   Monthly Revenue
 ────────────────────────────────────────────
@@ -1147,6 +1171,7 @@ Users      Free%   Premium%   Monthly Revenue
 ## QUICK REFERENCE
 
 ### Tech Stack Summary
+
 ```
 Frontend: React + TailwindCSS + Framer Motion
 Backend: Firebase (Firestore + Auth + Storage)
@@ -1156,6 +1181,7 @@ Deployment: Firebase CLI
 ```
 
 ### Key Metrics to Track
+
 ```
 User Metrics:
 - Daily Active Users (DAU)
@@ -1177,6 +1203,7 @@ Product Metrics:
 ```
 
 ### Critical Success Factors
+
 1. **Beautiful UI/UX** - Users must love the interface
 2. **Fast Loading** - <2 seconds per page
 3. **Mobile Responsive** - 60% users on mobile
@@ -1186,13 +1213,14 @@ Product Metrics:
 7. **Premium Value** - Clear benefits for paid tier
 
 ### Common Pitfalls to Avoid
+
 ❌ Adding too many features in Phase 1  
 ❌ Overcomplicating the architecture  
 ❌ Neglecting mobile experience  
 ❌ Poor content curation  
 ❌ Not A/B testing premium features  
 ❌ Ignoring user feedback  
-❌ Spending more than revenue  
+❌ Spending more than revenue
 
 ---
 
@@ -1236,6 +1264,7 @@ Product Metrics:
 4. ✅ Phase 4+: Scale globally
 
 **Financial projection:**
+
 - Month 1-2: Break even with small loss
 - Month 3-6: ₹20,000-50,000/month profit
 - Month 6-12: ₹50,000-150,000/month profit
@@ -1244,6 +1273,7 @@ Product Metrics:
 **Key success:** Focus on Phase 1 UX/UX, then let revenue fund growth.
 
 **No need for:**
+
 - PostgreSQL (Firebase is perfect)
 - Complex architecture (keep it simple)
 - Expensive APIs yet (use free options)
@@ -1255,14 +1285,14 @@ Product Metrics:
 
 ## DOCUMENT VERSIONING
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0 | Feb 11, 2026 | Initial comprehensive Q&A and strategy document |
+| Version | Date         | Changes                                         |
+| ------- | ------------ | ----------------------------------------------- |
+| 1.0     | Feb 11, 2026 | Initial comprehensive Q&A and strategy document |
 
 ---
 
 **Last Updated:** February 11, 2026  
 **Next Review:** After Phase 1 completion (Week 8-12)  
-**Owner:** AlgoView Development Team  
+**Owner:** AlgoView Development Team
 
 For future questions, refer to this document or add new sections!

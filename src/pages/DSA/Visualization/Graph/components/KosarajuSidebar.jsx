@@ -28,7 +28,6 @@ const KosarajuSidebar = ({
   onSample,
   onClear,
   currentStep,
-  visited,
   finishingStack,
   sccGroups,
   phase,

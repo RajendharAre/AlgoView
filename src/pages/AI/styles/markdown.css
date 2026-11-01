@@ -66,8 +66,13 @@
   line-height: 1.65;
   color: var(--text-primary, #ececf1);
 }
-.markdown-content ul li::marker { color: var(--accent, #10a37f); }
-.markdown-content ol li::marker { color: var(--accent, #10a37f); font-weight: 600; }
+.markdown-content ul li::marker {
+  color: var(--accent, #10a37f);
+}
+.markdown-content ol li::marker {
+  color: var(--accent, #10a37f);
+  font-weight: 600;
+}
 
 /* ── Inline code ───────────────────────────────────────── */
 .markdown-content code {
@@ -145,7 +150,9 @@
   text-decoration: none;
   font-weight: 500;
   border-bottom: 1px solid rgba(96, 165, 250, 0.4);
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 .markdown-content a:hover,
 .markdown-content .markdown-link:hover {
@@ -154,15 +161,23 @@
 }
 
 /* ── Strong / emphasis ─────────────────────────────────── */
-.markdown-content strong { font-weight: 700; color: #fbbf24; }
-.markdown-content em     { font-style: italic; color: #fca5a5; }
+.markdown-content strong {
+  font-weight: 700;
+  color: #fbbf24;
+}
+.markdown-content em {
+  font-style: italic;
+  color: #fca5a5;
+}
 
 /* ── Custom list helper ────────────────────────────────── */
 .markdown-content .markdown-list {
   list-style: disc;
   list-style-position: outside;
 }
-.markdown-content .markdown-list li { margin-left: 1.5em; }
+.markdown-content .markdown-list li {
+  margin-left: 1.5em;
+}
 
 /* ── Tables — scrollable wrapper + styled table ────────── */
 
@@ -181,7 +196,7 @@
 .markdown-content .markdown-table table,
 .markdown-content table {
   width: 100%;
-  min-width: 500px;            /* force horizontal scroll on small screens */
+  min-width: 500px; /* force horizontal scroll on small screens */
   border-collapse: collapse;
   background-color: var(--bg-user-msg, #2b2f36);
 }
@@ -193,13 +208,13 @@
   text-align: left;
   color: var(--text-primary, #ececf1);
   font-size: 0.92em;
-  word-break: break-word;      /* allow long cell text to wrap */
+  word-break: break-word; /* allow long cell text to wrap */
 }
 
 .markdown-content table th {
   background-color: #202123;
   font-weight: 600;
-  white-space: nowrap;         /* headers stay on one line */
+  white-space: nowrap; /* headers stay on one line */
 }
 
 .markdown-content table tbody tr:nth-child(even) {
@@ -232,21 +247,52 @@
 
 /* ── Syntax-highlight tokens ───────────────────────────── */
 .markdown-content .hljs-attr,
-.markdown-content .hljs-attribute { color: #9cdcfe; }
+.markdown-content .hljs-attribute {
+  color: #9cdcfe;
+}
 .markdown-content .hljs-type,
 .markdown-content .hljs-class,
-.markdown-content .hljs-title { color: #4ec9b0; }
-.markdown-content .hljs-string { color: #ce9178; }
-.markdown-content .hljs-number { color: #b5cea8; }
-.markdown-content .hljs-literal { color: #569cd6; }
-.markdown-content .hljs-keyword { color: #569cd6; }
-.markdown-content .hljs-function { color: #dcdcaa; }
-.markdown-content .hljs-builtin { color: #9cdcfe; }
-.markdown-content .hljs-comment { color: #6a9955; font-style: italic; }
-.markdown-content .hljs-params { color: #d4d4d4; }
-.markdown-content .hljs-symbol { color: #569cd6; }
-.markdown-content .hljs-operator { color: #d4d4d4; }
+.markdown-content .hljs-title {
+  color: #4ec9b0;
+}
+.markdown-content .hljs-string {
+  color: #ce9178;
+}
+.markdown-content .hljs-number {
+  color: #b5cea8;
+}
+.markdown-content .hljs-literal {
+  color: #569cd6;
+}
+.markdown-content .hljs-keyword {
+  color: #569cd6;
+}
+.markdown-content .hljs-function {
+  color: #dcdcaa;
+}
+.markdown-content .hljs-builtin {
+  color: #9cdcfe;
+}
+.markdown-content .hljs-comment {
+  color: #6a9955;
+  font-style: italic;
+}
+.markdown-content .hljs-params {
+  color: #d4d4d4;
+}
+.markdown-content .hljs-symbol {
+  color: #569cd6;
+}
+.markdown-content .hljs-operator {
+  color: #d4d4d4;
+}
 .markdown-content .hljs-tag,
-.markdown-content .hljs-name { color: #569cd6; }
-.markdown-content .hljs-attr-name { color: #9cdcfe; }
-.markdown-content .hljs-meta { color: #858585; }
+.markdown-content .hljs-name {
+  color: #569cd6;
+}
+.markdown-content .hljs-attr-name {
+  color: #9cdcfe;
+}
+.markdown-content .hljs-meta {
+  color: #858585;
+}

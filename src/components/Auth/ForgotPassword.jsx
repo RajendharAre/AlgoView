@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, KeyRound, Lock, Eye, EyeOff } from 'lucide-react'
 import { validateResetPassword } from '../../utils/validation'
 

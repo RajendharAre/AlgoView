@@ -25,7 +25,7 @@ const BucketSortVisualization = () => {
   // Algorithm Tracking State
   const [buckets, setBuckets] = useState([[], [], [], [], []])
   const [activeElementIdx, setActiveElementIdx] = useState(-1)
-  const [phase, setPhase] = useState('IDLE')
+  const [, setPhase] = useState('IDLE')
   const [currentBucketIdx, setCurrentBucketIdx] = useState(-1)
   const [stats, setStats] = useState({ scattered: 0, gathered: 0 })
   const [currentStep, setCurrentStep] = useState('Add numbers (0-99) to begin')

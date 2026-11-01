@@ -1,10 +1,10 @@
-import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import dotenv from 'dotenv';
+import { initializeApp } from 'firebase/app'
+import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import dotenv from 'dotenv'
 
 // Load environment variables from .env.local
-dotenv.config({ path: '.env.local' });
-dotenv.config({ path: '.env' });
+dotenv.config({ path: '.env.local' })
+dotenv.config({ path: '.env' })
 
 // Firebase configuration from environment variables
 const firebaseConfig = {
@@ -13,33 +13,38 @@ const firebaseConfig = {
   projectId: process.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.VITE_FIREBASE_APP_ID
-};
-
-// Validate that all required environment variables are set
-const requiredEnvVars = ['VITE_FIREBASE_API_KEY', 'VITE_FIREBASE_PROJECT_ID', 'VITE_FIREBASE_AUTH_DOMAIN'];
-const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
-
-if (missingVars.length > 0) {
-  console.error('❌ Missing required environment variables:');
-  missingVars.forEach(varName => console.error(`  - ${varName}`));
-  console.error('\n📝 Create a .env.local file with your Firebase credentials');
-  console.error('📄 See .env.example for the required format\n');
-  process.exit(1);
+  appId: process.env.VITE_FIREBASE_APP_ID,
 }
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+// Validate that all required environment variables are set
+const requiredEnvVars = [
+  'VITE_FIREBASE_API_KEY',
+  'VITE_FIREBASE_PROJECT_ID',
+  'VITE_FIREBASE_AUTH_DOMAIN',
+]
+const missingVars = requiredEnvVars.filter(varName => !process.env[varName])
+
+if (missingVars.length > 0) {
+  console.error('❌ Missing required environment variables:')
+  missingVars.forEach(varName => console.error(`  - ${varName}`))
+  console.error('\n📝 Create a .env.local file with your Firebase credentials')
+  console.error('📄 See .env.example for the required format\n')
+  process.exit(1)
+}
+
+const app = initializeApp(firebaseConfig)
+const db = getFirestore(app)
 
 const sampleBlogs = [
   {
-    title: "Quick Sort Algorithm: Complete Guide with Implementation",
-    slug: "quick-sort-algorithm",
-    excerpt: "Learn quick sort algorithm with interactive visualization and implementation in JavaScript. Master partitioning, pivot selection, and time complexity analysis.",
-    category: "DSA & Algorithms",
-    tags: ["sorting", "algorithms", "advanced", "implementation"],
-    keywords: ["quick sort", "partition algorithm", "sorting algorithms", "divide and conquer"],
-    relatedVisualizer: "/dsa/algorithms/sorting",
+    title: 'Quick Sort Algorithm: Complete Guide with Implementation',
+    slug: 'quick-sort-algorithm',
+    excerpt:
+      'Learn quick sort algorithm with interactive visualization and implementation in JavaScript. Master partitioning, pivot selection, and time complexity analysis.',
+    category: 'DSA & Algorithms',
+    tags: ['sorting', 'algorithms', 'advanced', 'implementation'],
+    keywords: ['quick sort', 'partition algorithm', 'sorting algorithms', 'divide and conquer'],
+    relatedVisualizer: '/dsa/algorithms/sorting',
     content: `## Quick Sort Algorithm
 
 Quick Sort is one of the most efficient sorting algorithms. It uses the divide-and-conquer strategy to sort data by partitioning arrays around a pivot element.
@@ -103,22 +108,23 @@ function partition(arr, low, high) {
 - Unstable sorting (doesn't preserve equal elements' order)
 - Worst case O(n²) with poor pivot selection
 - Not adaptive (doesn't benefit from partially sorted arrays)`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "8 min",
-    createdAt: serverTimestamp()
+    readTime: '8 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Merge Sort: Stable Sorting with O(n log n) Guarantee",
-    slug: "merge-sort-algorithm",
-    excerpt: "Master merge sort algorithm with complete implementation guide. Learn why it's stable, guaranteed O(n log n), and perfect for linked lists.",
-    category: "DSA & Algorithms",
-    tags: ["sorting", "algorithms", "beginner-friendly"],
-    keywords: ["merge sort", "stable sorting", "divide and conquer", "linked list sorting"],
-    relatedVisualizer: "/dsa/algorithms/sorting",
+    title: 'Merge Sort: Stable Sorting with O(n log n) Guarantee',
+    slug: 'merge-sort-algorithm',
+    excerpt:
+      "Master merge sort algorithm with complete implementation guide. Learn why it's stable, guaranteed O(n log n), and perfect for linked lists.",
+    category: 'DSA & Algorithms',
+    tags: ['sorting', 'algorithms', 'beginner-friendly'],
+    keywords: ['merge sort', 'stable sorting', 'divide and conquer', 'linked list sorting'],
+    relatedVisualizer: '/dsa/algorithms/sorting',
     content: `## Merge Sort Algorithm
 
 Merge Sort is a stable, divide-and-conquer sorting algorithm that guarantees O(n log n) time complexity in all cases - best, average, and worst.
@@ -180,22 +186,23 @@ function merge(left, right) {
 - Sorting linked lists efficiently
 - External sorting of large datasets
 - When space isn't a primary constraint`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "7 min",
-    createdAt: serverTimestamp()
+    readTime: '7 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Binary Search: Log-Time Searching in Sorted Arrays",
-    slug: "binary-search-algorithm",
-    excerpt: "Complete guide to binary search algorithm with implementation and problem-solving strategies. Master logarithmic time complexity searching.",
-    category: "DSA & Algorithms",
-    tags: ["searching", "algorithms", "beginner"],
-    keywords: ["binary search", "log n", "searching algorithms", "sorted arrays"],
-    relatedVisualizer: "/dsa/algorithms/searching",
+    title: 'Binary Search: Log-Time Searching in Sorted Arrays',
+    slug: 'binary-search-algorithm',
+    excerpt:
+      'Complete guide to binary search algorithm with implementation and problem-solving strategies. Master logarithmic time complexity searching.',
+    category: 'DSA & Algorithms',
+    tags: ['searching', 'algorithms', 'beginner'],
+    keywords: ['binary search', 'log n', 'searching algorithms', 'sorted arrays'],
+    relatedVisualizer: '/dsa/algorithms/searching',
     content: `## Binary Search Algorithm
 
 Binary Search is a highly efficient algorithm for finding an element in a sorted array by repeatedly dividing the search interval in half.
@@ -270,22 +277,23 @@ function binarySearchRecursive(arr, target, left = 0, right = arr.length - 1) {
 - Array MUST be sorted before using binary search
 - Works only with random-access data structures
 - Much faster than linear search for large datasets`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "6 min",
-    createdAt: serverTimestamp()
+    readTime: '6 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Dynamic Programming: Master Optimization Techniques",
-    slug: "dynamic-programming-guide",
-    excerpt: "Learn dynamic programming from basics to advanced. Master memoization, tabulation, and solve classic problems like Fibonacci and Knapsack.",
-    category: "DSA & Algorithms",
-    tags: ["dynamic-programming", "algorithms", "optimization"],
-    keywords: ["DP", "memoization", "tabulation", "optimization"],
-    relatedVisualizer: "/dsa/algorithms/dp",
+    title: 'Dynamic Programming: Master Optimization Techniques',
+    slug: 'dynamic-programming-guide',
+    excerpt:
+      'Learn dynamic programming from basics to advanced. Master memoization, tabulation, and solve classic problems like Fibonacci and Knapsack.',
+    category: 'DSA & Algorithms',
+    tags: ['dynamic-programming', 'algorithms', 'optimization'],
+    keywords: ['DP', 'memoization', 'tabulation', 'optimization'],
+    relatedVisualizer: '/dsa/algorithms/dp',
     content: `## Dynamic Programming Fundamentals
 
 Dynamic Programming is an optimization technique for solving complex problems by breaking them down into simpler subproblems and storing their solutions to avoid redundant calculations.
@@ -345,22 +353,23 @@ function fibonacciTab(n) {
 - Problems with optimal substructure
 - Need for optimization over brute force
 - Recurrence relations exist`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "9 min",
-    createdAt: serverTimestamp()
+    readTime: '9 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Graph Algorithms: DFS, BFS, and Path Finding",
-    slug: "graph-algorithms-guide",
-    excerpt: "Complete guide to essential graph algorithms. Learn DFS, BFS, shortest path algorithms, and practical implementations with examples.",
-    category: "DSA & Algorithms",
-    tags: ["graphs", "algorithms", "searching"],
-    keywords: ["DFS", "BFS", "Dijkstra", "graph algorithms"],
-    relatedVisualizer: "/dsa/algorithms/graph",
+    title: 'Graph Algorithms: DFS, BFS, and Path Finding',
+    slug: 'graph-algorithms-guide',
+    excerpt:
+      'Complete guide to essential graph algorithms. Learn DFS, BFS, shortest path algorithms, and practical implementations with examples.',
+    category: 'DSA & Algorithms',
+    tags: ['graphs', 'algorithms', 'searching'],
+    keywords: ['DFS', 'BFS', 'Dijkstra', 'graph algorithms'],
+    relatedVisualizer: '/dsa/algorithms/graph',
     content: `## Graph Algorithms Explained
 
 Graphs are fundamental data structures used in countless applications. This guide covers essential graph traversal and pathfinding algorithms.
@@ -431,22 +440,23 @@ function bfs(graph, start) {
 - ✅ Web crawling and indexing
 - ✅ GPS navigation and route planning
 - ✅ Game AI pathfinding`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "10 min",
-    createdAt: serverTimestamp()
+    readTime: '10 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Linked Lists: Construction, Manipulation, and Operations",
-    slug: "linked-lists-complete-guide",
-    excerpt: "Master linked lists from basics to advanced operations. Learn node structure, insertion, deletion, reversal, and common problems.",
-    category: "DSA & Algorithms",
-    tags: ["data-structures", "linked-lists", "beginner"],
-    keywords: ["linked list", "nodes", "pointers", "data structures"],
-    relatedVisualizer: "/dsa/data-structures/linked-list",
+    title: 'Linked Lists: Construction, Manipulation, and Operations',
+    slug: 'linked-lists-complete-guide',
+    excerpt:
+      'Master linked lists from basics to advanced operations. Learn node structure, insertion, deletion, reversal, and common problems.',
+    category: 'DSA & Algorithms',
+    tags: ['data-structures', 'linked-lists', 'beginner'],
+    keywords: ['linked list', 'nodes', 'pointers', 'data structures'],
+    relatedVisualizer: '/dsa/data-structures/linked-list',
     content: `## Linked Lists Structure
 
 A linked list is a linear data structure where elements are stored in nodes, and each node points to the next node through a reference (pointer).
@@ -501,22 +511,23 @@ insertAtBeginning(data) {
 - No random access
 - Extra space for pointers
 - Cache unfriendly`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "7 min",
-    createdAt: serverTimestamp()
+    readTime: '7 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Time and Space Complexity: The Complete Reference",
-    slug: "time-space-complexity-guide",
-    excerpt: "Master Big O notation, time complexity analysis, and space optimization. Learn to analyze algorithm efficiency with practical examples.",
-    category: "DSA & Algorithms",
-    tags: ["fundamentals", "complexity", "optimization"],
-    keywords: ["Big O", "time complexity", "space complexity", "algorithm analysis"],
-    relatedVisualizer: "/dsa/concepts/complexity",
+    title: 'Time and Space Complexity: The Complete Reference',
+    slug: 'time-space-complexity-guide',
+    excerpt:
+      'Master Big O notation, time complexity analysis, and space optimization. Learn to analyze algorithm efficiency with practical examples.',
+    category: 'DSA & Algorithms',
+    tags: ['fundamentals', 'complexity', 'optimization'],
+    keywords: ['Big O', 'time complexity', 'space complexity', 'algorithm analysis'],
+    relatedVisualizer: '/dsa/concepts/complexity',
     content: `## Understanding Complexity Analysis
 
 Complexity analysis helps us understand how algorithms scale with input size. We use Big O notation to describe this behavior.
@@ -578,22 +589,23 @@ function reverseArray(arr) {
 - Consider best, average, and worst cases
 - Trade-offs between time and space
 - Optimize for your specific constraints`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "8 min",
-    createdAt: serverTimestamp()
+    readTime: '8 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Array and String Problems: Practical Interview Questions",
-    slug: "array-string-problems",
-    excerpt: "Solve classic array and string problems. Master two-pointer technique, sliding window, and common interview challenges.",
-    category: "DSA & Algorithms",
-    tags: ["arrays", "strings", "problems"],
-    keywords: ["two pointer", "sliding window", "array problems", "string manipulation"],
-    relatedVisualizer: "/dsa/problems/arrays",
+    title: 'Array and String Problems: Practical Interview Questions',
+    slug: 'array-string-problems',
+    excerpt:
+      'Solve classic array and string problems. Master two-pointer technique, sliding window, and common interview challenges.',
+    category: 'DSA & Algorithms',
+    tags: ['arrays', 'strings', 'problems'],
+    keywords: ['two pointer', 'sliding window', 'array problems', 'string manipulation'],
+    relatedVisualizer: '/dsa/problems/arrays',
     content: `## Essential Array Problems
 
 Arrays and strings are fundamental to coding interviews. Master these patterns and techniques.
@@ -649,22 +661,23 @@ function maxSumSubarray(arr, k) {
 - ✅ Container With Most Water
 - ✅ Remove Duplicates from Sorted Array
 - ✅ Rotate Array`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "8 min",
-    createdAt: serverTimestamp()
+    readTime: '8 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Boolean Algebra and Logic Gates: Computer Architecture Basics",
-    slug: "boolean-algebra-logic-gates",
-    excerpt: "Learn boolean algebra, truth tables, and logic gates. Understand the foundation of digital circuits and computer architecture.",
-    category: "Web Development",
-    tags: ["fundamentals", "computer-science", "logic"],
-    keywords: ["boolean algebra", "logic gates", "digital circuits", "boolean logic"],
-    relatedVisualizer: "/concepts/boolean-logic",
+    title: 'Boolean Algebra and Logic Gates: Computer Architecture Basics',
+    slug: 'boolean-algebra-logic-gates',
+    excerpt:
+      'Learn boolean algebra, truth tables, and logic gates. Understand the foundation of digital circuits and computer architecture.',
+    category: 'Web Development',
+    tags: ['fundamentals', 'computer-science', 'logic'],
+    keywords: ['boolean algebra', 'logic gates', 'digital circuits', 'boolean logic'],
+    relatedVisualizer: '/concepts/boolean-logic',
     content: `## Boolean Algebra Fundamentals
 
 Boolean algebra is the mathematical foundation of digital computing. It uses binary values (0/1 or true/false) and logical operations.
@@ -725,22 +738,23 @@ false || false // false
 - ✅ Digital circuit design
 - ✅ Search filter combinations
 - ✅ Access control systems`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "6 min",
-    createdAt: serverTimestamp()
+    readTime: '6 min',
+    createdAt: serverTimestamp(),
   },
   {
-    title: "Binary Trees: Structure, Traversal, and Applications",
-    slug: "binary-trees-guide",
-    excerpt: "Master binary trees including BST properties, traversal methods (in-order, pre-order, post-order), balancing techniques, and real-world applications in interview problems.",
-    category: "DSA & Algorithms",
-    tags: ["trees", "data-structures", "algorithms", "advanced"],
-    keywords: ["binary trees", "BST", "tree traversal", "balanced trees", "interview"],
-    relatedVisualizer: "/dsa/algorithms/graph",
+    title: 'Binary Trees: Structure, Traversal, and Applications',
+    slug: 'binary-trees-guide',
+    excerpt:
+      'Master binary trees including BST properties, traversal methods (in-order, pre-order, post-order), balancing techniques, and real-world applications in interview problems.',
+    category: 'DSA & Algorithms',
+    tags: ['trees', 'data-structures', 'algorithms', 'advanced'],
+    keywords: ['binary trees', 'BST', 'tree traversal', 'balanced trees', 'interview'],
+    relatedVisualizer: '/dsa/algorithms/graph',
     content: `## Binary Trees: Complete Guide
 
 Binary Trees are fundamental hierarchical data structures where each node has at most two children (left and right). They're essential for interviews and real-world applications.
@@ -936,41 +950,41 @@ function insert(node, val) {
 - Master "Validate BST" before attempting complex validation problems
 - Practice building trees from traversal outputs
 - Solve at least 5 LeetCode hard tree problems before interview`,
-    author: "Algorithm Visualizer",
-    authorId: "seed-user",
-    authorEmail: "admin@algoview.com",
-    status: "published",
+    author: 'Algorithm Visualizer',
+    authorId: 'seed-user',
+    authorEmail: 'admin@algoview.com',
+    status: 'published',
     views: 0,
-    readTime: "9 min",
-    createdAt: serverTimestamp()
-  }
-];
+    readTime: '9 min',
+    createdAt: serverTimestamp(),
+  },
+]
 
 async function populateBlogs() {
-  let count = 0;
+  let count = 0
   try {
-    const blogsRef = collection(db, 'blogs');
-    console.log('Adding 10 sample blogs to Firestore...\n');
+    const blogsRef = collection(db, 'blogs')
+    console.log('Adding 10 sample blogs to Firestore...\n')
 
     for (const blog of sampleBlogs) {
       const docData = {
         ...blog,
         createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      };
+        updatedAt: serverTimestamp(),
+      }
 
-      const docRef = await addDoc(blogsRef, docData);
-      count++;
-      console.log(`✅ Added blog ${count}/10: ${blog.title}`);
+      await addDoc(blogsRef, docData)
+      count++
+      console.log(`✅ Added blog ${count}/10: ${blog.title}`)
     }
 
-    console.log(`\n✨ Successfully added ${count} sample blogs!`);
-    console.log('🎉 Now go to http://localhost:5173/blog to see them!');
-    process.exit(0);
+    console.log(`\n✨ Successfully added ${count} sample blogs!`)
+    console.log('🎉 Now go to http://localhost:5173/blog to see them!')
+    process.exit(0)
   } catch (error) {
-    console.error('❌ Error populating blogs:', error.message);
-    process.exit(1);
+    console.error('❌ Error populating blogs:', error.message)
+    process.exit(1)
   }
 }
 
-populateBlogs();
+populateBlogs()

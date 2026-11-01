@@ -1,8 +1,9 @@
 import React, { memo } from 'react'
-import { motion } from 'framer-motion'
+
 import { FaExternalLinkAlt } from 'react-icons/fa'
 import { FaDiscord, FaRedditAlien, FaGithub, FaStackOverflow, FaTelegram } from 'react-icons/fa'
 import { SiDevdotto, SiHashnode } from 'react-icons/si'
+import { motion } from 'framer-motion'
 
 // Semantic color tokens — matches Development Hub grayscale palette
 const COLORS = {
@@ -29,7 +30,7 @@ const PLATFORM_META = {
  * and a "Join Community" CTA that opens in a new tab.
  */
 const CommunityCard = memo(({ community, index = 0 }) => {
-  const { name, platform, category, description, members, url, tags } = community
+  const { name, platform, description, members, url, tags } = community
   const meta = PLATFORM_META[platform] || { Icon: FaExternalLinkAlt, color: COLORS.accent.primary }
   const { Icon: PlatformIcon, color: brandColor } = meta
 

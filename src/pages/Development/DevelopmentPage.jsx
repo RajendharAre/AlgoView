@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import React, { useState } from 'react'
+
 import { BookOpen, Code2, Video, FileText, Users, HelpCircle } from 'lucide-react'
 import TutorialsSection from './Tutorials/TutorialsSection'
 import CodeExamplesSection from './CodeExamples/CodeExamplesSection'
 import QASection from './QA/QASection'
+import { motion } from 'framer-motion'
 
 // Placeholder components (will build others next)
 const CodeExamplesPlaceholder = () => (

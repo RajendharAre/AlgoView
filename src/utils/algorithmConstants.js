@@ -233,7 +233,7 @@ export const ALGORITHMS = {
 // Helper: find by lowercase id (e.g., "bubbleSort")
 export const getAlgorithmInfoById = id => {
   // Check if the ID exists exactly as provided
-  if (ALGORITHMS.hasOwnProperty(id)) {
+  if (Object.prototype.hasOwnProperty.call(ALGORITHMS, id)) {
     return ALGORITHMS[id]
   }
 

@@ -15,7 +15,6 @@ const KruskalCanvas = React.forwardRef(
       mstEdges,
       rejectedEdges,
       linkSource,
-      isRunning,
       onCanvasClick,
       onNodeClick,
     },

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import {
   Mail,
   MessageCircle,
@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { sendSupportRequest } from '../services/supportService'
+import { motion } from 'framer-motion'
 
 const contactCards = [
   {

@@ -17,7 +17,6 @@ import {
   checkVerificationSendCooldown,
   findPendingVerification,
   generateVerificationCode,
-  isVerificationExpired,
   markVerificationSent,
   resolveVerificationSendRequest,
   validateVerificationCode,

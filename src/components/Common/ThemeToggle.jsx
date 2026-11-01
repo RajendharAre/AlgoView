@@ -7,7 +7,7 @@ import { THEME_MODES } from '../utils/themeUtils'
  * Theme Toggle Component - Allows users to switch between light/dark/system mode
  */
 const ThemeToggle = ({ showLabel = false, compact = false }) => {
-  const { mode, isDark, toggleTheme, setThemeMode } = useTheme()
+  const { isDark, toggleTheme } = useTheme()
 
   const handleQuickToggle = () => {
     toggleTheme()

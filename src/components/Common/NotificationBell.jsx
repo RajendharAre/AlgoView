@@ -7,7 +7,6 @@ import {
   updateDoc,
   doc,
   writeBatch,
-  getDocs,
 } from 'firebase/firestore'
 import { db, auth } from '../../lib/firebase'
 import { FaBell, FaTimes, FaEnvelope, FaStar, FaTag, FaGift, FaUser, FaCheck } from 'react-icons/fa'
@@ -18,8 +17,8 @@ const NotificationBell = () => {
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState(null)
-  const [dismissedGlobalNotifications, setDismissedGlobalNotifications] = useState(
-    () => JSON.parse(localStorage.getItem('dismissedGlobalNotifications') || '[]')
+  const [dismissedGlobalNotifications, setDismissedGlobalNotifications] = useState(() =>
+    JSON.parse(localStorage.getItem('dismissedGlobalNotifications') || '[]')
   )
   const unsubscribesRef = useRef([])
 
@@ -134,8 +133,9 @@ const NotificationBell = () => {
             'Sample notification',
           ]
           return !placeholders.some(
-            p => n.title?.toLowerCase().includes(p.toLowerCase()) || 
-                 n.message?.toLowerCase().includes(p.toLowerCase())
+            p =>
+              n.title?.toLowerCase().includes(p.toLowerCase()) ||
+              n.message?.toLowerCase().includes(p.toLowerCase())
           )
         })
 

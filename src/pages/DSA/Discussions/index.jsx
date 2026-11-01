@@ -1,18 +1,17 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+
 import { Plus, MessageCircle, TrendingUp, Clock, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { db } from '../../../lib/firebase'
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore'
-import { useNavigate } from 'react-router-dom'
+import { collection, onSnapshot } from 'firebase/firestore'
 import Loader from '../../../components/Common/Loader'
+import { motion } from 'framer-motion'
 
 const DSADiscussions = () => {
   const [activeTab, setActiveTab] = useState('trending')
   const [searchQuery, setSearchQuery] = useState('')
   const [discussions, setDiscussions] = useState([])
   const [loading, setLoading] = useState(true)
-  const navigate = useNavigate()
 
   // Load discussions from Firebase in real-time
   useEffect(() => {

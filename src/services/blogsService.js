@@ -4,7 +4,6 @@ import {
   addDoc,
   updateDoc,
   getDocs,
-  getDoc,
   query,
   where,
   orderBy,

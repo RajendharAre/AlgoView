@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
 import { FileText } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 export default function TermsOfService() {
   return (

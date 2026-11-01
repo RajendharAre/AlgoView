@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import {
   User,
   Calendar,
@@ -14,9 +14,10 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import { doc, setDoc, getDoc, onSnapshot } from 'firebase/firestore'
+import { doc, setDoc, onSnapshot } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import Loader from '../../components/Common/Loader'
+import { motion } from 'framer-motion'
 
 const UserProfile = () => {
   const { userId } = useParams()

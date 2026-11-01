@@ -1,7 +1,8 @@
 import { Component } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { Home, RotateCw, AlertTriangle } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -9,7 +10,7 @@ class ErrorBoundary extends Component {
     this.state = { hasError: false, error: null, errorInfo: null }
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(_error) {
     return { hasError: true }
   }
 

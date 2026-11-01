@@ -8,7 +8,7 @@ import {
 } from 'firebase/auth'
 import { auth, db } from '../../lib/firebase'
 import { doc, setDoc } from 'firebase/firestore'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Eye, EyeOff } from 'lucide-react'
 import { validateRegister } from '../../utils/validation'
 import VerificationScreen from './VerificationScreen'

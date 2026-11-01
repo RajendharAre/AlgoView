@@ -90,9 +90,7 @@ describe('ForgotPassword Component', () => {
   })
 
   it('skips to the code step when a code is already active', async () => {
-    fetchMock.mockImplementation(async () =>
-      jsonResponse({ success: true, alreadyActive: true })
-    )
+    fetchMock.mockImplementation(async () => jsonResponse({ success: true, alreadyActive: true }))
 
     render(<ForgotPassword onBackToLogin={vi.fn()} />)
 
@@ -108,7 +106,7 @@ describe('ForgotPassword Component', () => {
   })
 
   it('verifies the code against the server and advances to the new password step', async () => {
-    fetchMock.mockImplementation(async (url, options) => {
+    fetchMock.mockImplementation(async (url, _options) => {
       if (url === '/cf/sendPasswordResetCode') return jsonResponse({ success: true })
       if (url === '/cf/verifyPasswordResetCode') return jsonResponse({ success: true })
       return jsonResponse({ success: false, error: 'not found' }, 404)
@@ -128,16 +126,20 @@ describe('ForgotPassword Component', () => {
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         '/cf/verifyPasswordResetCode',
-        expect.objectContaining({ body: JSON.stringify({ email: 'student@example.com', code: '123456' }) })
+        expect.objectContaining({
+          body: JSON.stringify({ email: 'student@example.com', code: '123456' }),
+        })
       )
     )
 
-    expect(await screen.findByText('Code verified! Please enter your new password.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Code verified! Please enter your new password.')
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reset Password' })).toBeInTheDocument()
   })
 
   it('completes the full flow: send → verify → reset', async () => {
-    fetchMock.mockImplementation(async (url, options) => {
+    fetchMock.mockImplementation(async (url, _options) => {
       if (url === '/cf/sendPasswordResetCode') return jsonResponse({ success: true })
       if (url === '/cf/verifyPasswordResetCode') return jsonResponse({ success: true })
       if (url === '/cf/resetUserPassword') return jsonResponse({ success: true })
@@ -178,13 +180,15 @@ describe('ForgotPassword Component', () => {
     )
 
     expect(
-      await screen.findByText('Password reset successfully! You can now sign in with your new password.')
+      await screen.findByText(
+        'Password reset successfully! You can now sign in with your new password.'
+      )
     ).toBeInTheDocument()
     expect(screen.getByText('Go to Sign In')).toBeInTheDocument()
   })
 
   it('does not call the reset when the passwords do not match', async () => {
-    fetchMock.mockImplementation(async (url, options) => {
+    fetchMock.mockImplementation(async (url, _options) => {
       if (url === '/cf/sendPasswordResetCode') return jsonResponse({ success: true })
       if (url === '/cf/verifyPasswordResetCode') return jsonResponse({ success: true })
       return jsonResponse({ success: false, error: 'not found' }, 404)
@@ -216,7 +220,7 @@ describe('ForgotPassword Component', () => {
   })
 
   it('shows the server error when the reset code is rejected', async () => {
-    fetchMock.mockImplementation(async (url, options) => {
+    fetchMock.mockImplementation(async (url, _options) => {
       if (url === '/cf/sendPasswordResetCode') return jsonResponse({ success: true })
       if (url === '/cf/verifyPasswordResetCode') return jsonResponse({ success: true })
       if (url === '/cf/resetUserPassword')
@@ -244,9 +248,7 @@ describe('ForgotPassword Component', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Reset Password' }))
 
-    expect(
-      await screen.findByText('Invalid code. 4 attempts remaining.')
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Invalid code. 4 attempts remaining.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reset Password' })).toBeInTheDocument()
   })
 })

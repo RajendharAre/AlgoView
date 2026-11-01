@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { ChevronRight, Timer } from 'lucide-react'
 import TSPSidebar from './TSPSidebar'
 import tspInfo from './tspInfo'
-import { COLORS, SPEEDS, INITIAL_NODES, calculateDistance, factorial } from './tspUtils'
+import { COLORS, SPEEDS, INITIAL_NODES, calculateDistance } from './tspUtils'
 
 /**
  * Traveling Salesman Problem (TSP) Visualizer
@@ -19,7 +19,7 @@ const TSP = () => {
   const [currentPath, setCurrentPath] = useState([])
   const [bestPath, setBestPath] = useState([])
   const [minCost, setMinCost] = useState(Infinity)
-  const [exploredCount, setExploredCount] = useState(0)
+  const [, setExploredCount] = useState(0)
   const [speedIndex, setSpeedIndex] = useState(1)
   const [status, setStatus] = useState(
     'Depot: Node A. Click "Execute Solver" to find optimal route.'

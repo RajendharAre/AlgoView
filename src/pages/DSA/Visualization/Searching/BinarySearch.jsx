@@ -35,7 +35,7 @@ const BinarySearchVisualization = () => {
   const [foundIndex, setFoundIndex] = useState(-1)
   const [comparisons, setComparisons] = useState(0)
   const [currentStep, setCurrentStep] = useState('Array is auto-sorted for Binary Search')
-  const [searchFailed, setSearchFailed] = useState(false)
+  const [, setSearchFailed] = useState(false)
 
   const speedRef = useRef(SPEEDS[0].value)
   const isRunningRef = useRef(false)

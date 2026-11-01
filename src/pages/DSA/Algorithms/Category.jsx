@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import {
   ArrowLeft,
   BarChart,
@@ -11,6 +11,7 @@ import {
   BookOpen,
   Search,
 } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const DSAAlgorithmCategory = () => {
   const { category } = useParams()

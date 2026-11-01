@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import {
   FaClock,
   FaEye,
@@ -15,6 +15,7 @@ import {
 } from 'react-icons/fa'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
+import { motion } from 'framer-motion'
 
 // Grayscale palette
 const COLORS = {

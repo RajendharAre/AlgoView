@@ -17,7 +17,7 @@ import {
 } from './passwordReset.js'
 
 // Fake Firestore document
-function makeDoc(data, { deleted = false } = {}) {
+function makeDoc(data, { deleted: _deleted = false } = {}) {
   const real = { ...data }
   return {
     data: () => real,
@@ -38,7 +38,7 @@ function makeDb(doc) {
     collection(coll) {
       assert.equal(coll, 'pendingPasswordResets')
       return {
-        where(field, op, value) {
+        where(field, op, _value) {
           assert.equal(field, 'email')
           assert.equal(op, '==')
           return this
@@ -174,8 +174,15 @@ describe('resolveSendRequest', () => {
   })
 
   test('active code + resend beyond the max → blocked', () => {
-    const decision = resolveSendRequest({}, { expiryTime: FUTURE_EXPIRY, resendCount: MAX_RESEND_COUNT }, true)
-    assert.deepEqual(decision, { action: 'blocked', message: 'Maximum resend attempts reached. Please start over.' })
+    const decision = resolveSendRequest(
+      {},
+      { expiryTime: FUTURE_EXPIRY, resendCount: MAX_RESEND_COUNT },
+      true
+    )
+    assert.deepEqual(decision, {
+      action: 'blocked',
+      message: 'Maximum resend attempts reached. Please start over.',
+    })
   })
 })
 
@@ -199,7 +206,12 @@ describe('validateResetCode', () => {
   })
 
   test('rejects an expired code and deletes the record', async () => {
-    const doc = makeDoc({ email: EMAIL, codeHash: hashCode('123456'), expiryTime: PAST_EXPIRY, used: false })
+    const doc = makeDoc({
+      email: EMAIL,
+      codeHash: hashCode('123456'),
+      expiryTime: PAST_EXPIRY,
+      used: false,
+    })
     const result = await validateResetCode(makeDb(doc), EMAIL, '123456')
     assert.equal(result.ok, false)
     assert.equal(result.status, 400)
@@ -208,7 +220,12 @@ describe('validateResetCode', () => {
   })
 
   test('rejects a used code and deletes the record', async () => {
-    const doc = makeDoc({ email: EMAIL, codeHash: hashCode('123456'), expiryTime: FUTURE_EXPIRY, used: true })
+    const doc = makeDoc({
+      email: EMAIL,
+      codeHash: hashCode('123456'),
+      expiryTime: FUTURE_EXPIRY,
+      used: true,
+    })
     const result = await validateResetCode(makeDb(doc), EMAIL, '123456')
     assert.equal(result.ok, false)
     assert.equal(result.status, 400)
@@ -217,7 +234,13 @@ describe('validateResetCode', () => {
   })
 
   test('rejects a wrong code, increments attempts, keeps record', async () => {
-    const doc = makeDoc({ email: EMAIL, codeHash: hashCode('123456'), expiryTime: FUTURE_EXPIRY, used: false, attempts: 0 })
+    const doc = makeDoc({
+      email: EMAIL,
+      codeHash: hashCode('123456'),
+      expiryTime: FUTURE_EXPIRY,
+      used: false,
+      attempts: 0,
+    })
     const result = await validateResetCode(makeDb(doc), EMAIL, '000000')
     assert.equal(result.ok, false)
     assert.equal(result.status, 400)
@@ -227,7 +250,13 @@ describe('validateResetCode', () => {
   })
 
   test('locks and deletes the record after the max attempts', async () => {
-    const doc = makeDoc({ email: EMAIL, codeHash: hashCode('123456'), expiryTime: FUTURE_EXPIRY, used: false, attempts: MAX_CODE_ATTEMPTS - 1 })
+    const doc = makeDoc({
+      email: EMAIL,
+      codeHash: hashCode('123456'),
+      expiryTime: FUTURE_EXPIRY,
+      used: false,
+      attempts: MAX_CODE_ATTEMPTS - 1,
+    })
     const result = await validateResetCode(makeDb(doc), EMAIL, '000000')
     assert.equal(result.ok, false)
     assert.equal(result.status, 429)
@@ -236,7 +265,12 @@ describe('validateResetCode', () => {
   })
 
   test('accepts the correct code', async () => {
-    const doc = makeDoc({ email: EMAIL, codeHash: hashCode('123456'), expiryTime: FUTURE_EXPIRY, used: false })
+    const doc = makeDoc({
+      email: EMAIL,
+      codeHash: hashCode('123456'),
+      expiryTime: FUTURE_EXPIRY,
+      used: false,
+    })
     const result = await validateResetCode(makeDb(doc), EMAIL, '123456')
     assert.equal(result.ok, true)
     assert.equal(result.resetDoc, doc)

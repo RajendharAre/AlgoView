@@ -58,7 +58,7 @@ function parseMarkdownTables(text) {
       rowCells.length = colCount // Trim if too many
 
       table += '<tr>'
-      rowCells.forEach((cell, cellIdx) => {
+      rowCells.forEach(cell => {
         const trimmedCell = cell.trim()
         let formattedCell = trimmedCell || '-'
 
@@ -135,21 +135,21 @@ export function parseMarkdown(text) {
   html = html.replace(/__(.*?)__/g, '<strong>$1</strong>')
 
   // Italic (* or _) - surrounded by spaces or at boundaries
-  html = html.replace(/(?:^|\s)\*([^\*\n]+?)\*(?=\s|$)/gm, ' <em>$1</em>')
+  html = html.replace(/(?:^|\s)\*([^*\n]+?)\*(?=\s|$)/gm, ' <em>$1</em>')
   html = html.replace(/(?:^|\s)_([^_\n]+?)_(?=\s|$)/gm, ' <em>$1</em>')
 
   // Inline code - single backticks
   html = html.replace(/`([^`\n]+?)`/g, '<code class="inline-code">$1</code>')
 
   // Unordered lists (handle multiple lines)
-  const ulRegex = /(?:^|\n)((?:[\*\-+]\s+[^\n]*(?:\n|$))+)/gm
+  const ulRegex = /(?:^|\n)((?:[*\-+]\s+[^\n]*(?:\n|$))+)/gm
   html = html.replace(ulRegex, match => {
     let lines = match.trim().split('\n')
-    let items = lines.filter(line => line.trim().match(/^[\*\-+]\s+/))
+    let items = lines.filter(line => line.trim().match(/^[*\-+]\s+/))
     if (items.length === 0) return match
     let list = '<ul class="markdown-list">'
     items.forEach(item => {
-      let content = item.trim().replace(/^[\*\-+]\s+/, '')
+      let content = item.trim().replace(/^[*\-+]\s+/, '')
       list += `<li>${content}</li>`
     })
     list += '</ul>'
@@ -194,20 +194,6 @@ export function parseMarkdown(text) {
 }
 
 /**
- * Escape HTML special characters to prevent XSS
- */
-function escapeHtml(text) {
-  const map = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;',
-  }
-  return text.replace(/[&<>"']/g, m => map[m])
-}
-
-/**
  * Extract plain text from message content for copy functionality
  * Removes markdown syntax and HTML
  */
@@ -226,7 +212,7 @@ export function extractPlainText(content) {
   text = text.replace(/\[(.*?)\]\((.*?)\)/g, '$1') // Links
   text = text.replace(/^#+\s/gm, '') // Headers
   text = text.replace(/^>\s+/gm, '') // Blockquotes
-  text = text.replace(/^[\*\-\+]\s+/gm, '') // Unordered lists
+  text = text.replace(/^[*\-+]\s+/gm, '') // Unordered lists
   text = text.replace(/^\d+\.\s+/gm, '') // Ordered lists
   text = text.replace(/\|/g, ' ') // Table pipes
   text = text.replace(/^-+\|-+/gm, '') // Table separators

@@ -1,11 +1,12 @@
 import { useSelector } from 'react-redux'
-import { motion } from 'framer-motion'
+
 import { Code, Lightbulb, BookOpen, User, TrendingUp } from 'lucide-react'
 import { SiThealgorithms } from 'react-icons/si'
 import { useAuth } from '../hooks/useAuth'
 import { useState, useEffect } from 'react'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { db } from '../lib/firebase'
+import { motion } from 'framer-motion'
 
 const Dashboard = () => {
   const { currentUser } = useSelector(state => state.user)

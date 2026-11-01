@@ -178,44 +178,44 @@ const BlogPost = () => {
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
-                  h1: ({ node, ...props }) => (
+                  h1: ({ node: _node, ...props }) => (
                     <h1 className="text-4xl font-bold mt-8 mb-4 text-gray-900" {...props} />
                   ),
-                  h2: ({ node, ...props }) => (
+                  h2: ({ node: _node, ...props }) => (
                     <h2
                       className="text-3xl font-bold mt-8 mb-4 text-gray-900 border-b-2 border-blue-500 pb-2"
                       {...props}
                     />
                   ),
-                  h3: ({ node, ...props }) => (
+                  h3: ({ node: _node, ...props }) => (
                     <h3 className="text-2xl font-semibold mt-6 mb-3 text-gray-800" {...props} />
                   ),
-                  h4: ({ node, ...props }) => (
+                  h4: ({ node: _node, ...props }) => (
                     <h4 className="text-xl font-semibold mt-4 mb-2 text-gray-700" {...props} />
                   ),
-                  p: ({ node, ...props }) => (
+                  p: ({ node: _node, ...props }) => (
                     <p className="text-gray-700 mb-4 leading-relaxed" {...props} />
                   ),
-                  ul: ({ node, ...props }) => (
+                  ul: ({ node: _node, ...props }) => (
                     <ul
                       className="list-disc list-inside mb-4 space-y-2 text-gray-700 ml-4"
                       {...props}
                     />
                   ),
-                  ol: ({ node, ...props }) => (
+                  ol: ({ node: _node, ...props }) => (
                     <ol
                       className="list-decimal list-inside mb-4 space-y-2 text-gray-700 ml-4"
                       {...props}
                     />
                   ),
-                  li: ({ node, ...props }) => <li className="mb-2" {...props} />,
-                  blockquote: ({ node, ...props }) => (
+                  li: ({ node: _node, ...props }) => <li className="mb-2" {...props} />,
+                  blockquote: ({ node: _node, ...props }) => (
                     <blockquote
                       className="border-l-4 border-blue-500 bg-blue-50 p-4 my-4 italic text-gray-700"
                       {...props}
                     />
                   ),
-                  code: ({ node, inline, className, children, ...props }) => {
+                  code: ({ node: _node, inline, className, children, ...props }) => {
                     const match = /language-(\w+)/.exec(className || '')
                     const language = match ? match[1] : 'javascript'
 
@@ -243,8 +243,8 @@ const BlogPost = () => {
                       </SyntaxHighlighter>
                     )
                   },
-                  pre: ({ node, ...props }) => <pre className="mb-4" {...props} />,
-                  table: ({ node, ...props }) => (
+                  pre: ({ node: _node, ...props }) => <pre className="mb-4" {...props} />,
+                  table: ({ node: _node, ...props }) => (
                     <div className="overflow-x-auto my-4">
                       <table
                         className="min-w-full border-collapse border border-gray-300"
@@ -252,21 +252,21 @@ const BlogPost = () => {
                       />
                     </div>
                   ),
-                  thead: ({ node, ...props }) => (
+                  thead: ({ node: _node, ...props }) => (
                     <thead className="bg-gray-800 text-white" {...props} />
                   ),
-                  tbody: ({ node, ...props }) => <tbody {...props} />,
-                  tr: ({ node, ...props }) => <tr className="hover:bg-gray-50" {...props} />,
-                  th: ({ node, ...props }) => (
+                  tbody: ({ node: _node, ...props }) => <tbody {...props} />,
+                  tr: ({ node: _node, ...props }) => <tr className="hover:bg-gray-50" {...props} />,
+                  th: ({ node: _node, ...props }) => (
                     <th
                       className="px-4 py-3 border border-gray-300 font-bold text-left"
                       {...props}
                     />
                   ),
-                  td: ({ node, ...props }) => (
+                  td: ({ node: _node, ...props }) => (
                     <td className="px-4 py-2 border border-gray-300 text-gray-700" {...props} />
                   ),
-                  a: ({ node, ...props }) => (
+                  a: ({ node: _node, ...props }) => (
                     <a
                       className="text-blue-600 hover:text-blue-800 underline"
                       target="_blank"
@@ -274,14 +274,16 @@ const BlogPost = () => {
                       {...props}
                     />
                   ),
-                  img: ({ node, ...props }) => (
+                  img: ({ node: _node, ...props }) => (
                     <img className="max-w-full rounded-lg my-4" {...props} />
                   ),
-                  strong: ({ node, ...props }) => (
+                  strong: ({ node: _node, ...props }) => (
                     <strong className="font-bold text-gray-900" {...props} />
                   ),
-                  em: ({ node, ...props }) => <em className="italic text-gray-700" {...props} />,
-                  hr: ({ node, ...props }) => (
+                  em: ({ node: _node, ...props }) => (
+                    <em className="italic text-gray-700" {...props} />
+                  ),
+                  hr: ({ node: _node, ...props }) => (
                     <hr className="my-6 border-t-2 border-gray-300" {...props} />
                   ),
                 }}

@@ -74,7 +74,7 @@ async function setupNotifications() {
         updatedAt: serverTimestamp(),
       }
 
-      const docRef = await addDoc(notificationsRef, docData)
+      await addDoc(notificationsRef, docData)
       count++
       console.log(
         `✅ Added notification ${count}/${sampleNotifications.length}: ${notification.title}`

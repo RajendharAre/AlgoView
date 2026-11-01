@@ -103,7 +103,8 @@ export const leetcodeProxy = functions.https.onRequest(async (req, res) => {
 
     if (!Array.isArray(submissions)) {
       res.status(404).json({
-        error: 'Could not fetch submissions. Check the username and make sure the profile is public.',
+        error:
+          'Could not fetch submissions. Check the username and make sure the profile is public.',
       })
       return
     }

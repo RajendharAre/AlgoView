@@ -16,9 +16,7 @@ const transporter = nodemailer.createTransport({
 const activeInterviews = new Map()
 
 // Google Meet links - add more URLs here as needed in the future
-const interviewMeetLinks = [
-  'https://meet.google.com/dsd-rosb-rvo'
-]
+const interviewMeetLinks = ['https://meet.google.com/dsd-rosb-rvo']
 
 // Get a meet link (can assign different links for different interviewers later)
 const generateMeetLink = () => {
@@ -32,7 +30,7 @@ const generateMeetLink = () => {
 exports.requestInterview = async (req, res) => {
   try {
     console.log('📨 Received interview request:', req.body)
-    
+
     const { userId, userName, userEmail, topic, difficulty, duration } = req.body
 
     // Validate required fields
@@ -114,9 +112,7 @@ exports.requestInterview = async (req, res) => {
       })
       console.log(`✅ Interview request email sent for session ${sessionId}`)
     } catch (emailError) {
-      console.warn(
-        `⚠️ Failed to send interview request email: ${emailError.message}`
-      )
+      console.warn(`⚠️ Failed to send interview request email: ${emailError.message}`)
       // Don't fail the interview request if email fails - continue anyway
     }
 
@@ -148,9 +144,7 @@ exports.requestInterview = async (req, res) => {
       })
       console.log(`✅ Confirmation email sent to user ${userEmail}`)
     } catch (emailError) {
-      console.warn(
-        `⚠️ Failed to send confirmation email to user: ${emailError.message}`
-      )
+      console.warn(`⚠️ Failed to send confirmation email to user: ${emailError.message}`)
       // Don't fail the interview request if email fails - continue anyway
     }
 
@@ -174,7 +168,7 @@ exports.requestInterview = async (req, res) => {
       sessionId,
       meetLink,
     }
-    
+
     console.log('✅ Interview request successful - sending response:', responseData)
     res.status(200).json(responseData)
   } catch (error) {
@@ -241,9 +235,7 @@ exports.acceptInterview = async (req, res) => {
       })
       console.log(`✅ Interview acceptance email sent to ${session.userEmail}`)
     } catch (emailError) {
-      console.warn(
-        `⚠️ Failed to send acceptance email: ${emailError.message}`
-      )
+      console.warn(`⚠️ Failed to send acceptance email: ${emailError.message}`)
       // Continue anyway - interview is already accepted in the database
     }
 
