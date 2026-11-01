@@ -9,7 +9,7 @@ import uiSlice, {
   addNotification,
   removeNotification,
   clearNotifications,
-} from '../../../src/store/slices/uiSlice'
+} from '../../../../src/store/slices/uiSlice'
 
 describe('uiSlice', () => {
   const initialState = {

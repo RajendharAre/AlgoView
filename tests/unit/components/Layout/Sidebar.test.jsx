@@ -9,7 +9,7 @@ vi.mock('../../../../src/components/Layout/Sidebar', () => ({
 }))
 
 // Now import the mocked component
-import Sidebar from '../.././src/components/Layout/Sidebar'
+import Sidebar from '../../../../src/components/Layout/Sidebar'
 
 describe('Sidebar Component', () => {
   it('renders the sidebar component', () => {

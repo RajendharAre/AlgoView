@@ -2,6 +2,7 @@
  * Unit tests for Algorithm Utilities
  */
 
+import { vi } from 'vitest'
 import {
   createStep,
   validateInput,
@@ -161,8 +162,8 @@ describe('Algorithm Utilities', () => {
   })
 
   describe('algorithmGenerator', () => {
-    test('should return a generator function', () => {
-      const mockAlgorithm = jest.fn()
+    test('should return a generator function that yields algorithm steps', () => {
+      const mockAlgorithm = vi.fn()
       const generator = algorithmGenerator(mockAlgorithm)
 
       expect(typeof generator).toBe('function')
@@ -170,6 +171,16 @@ describe('Algorithm Utilities', () => {
       const gen = generator()
       expect(typeof gen.next).toBe('function')
       expect(typeof gen[Symbol.iterator]).toBe('function')
+
+      // The base template yields a start step and a completion step
+      const steps = [...generator()]
+      expect(steps).toHaveLength(2)
+      expect(steps[0]).toHaveProperty('array')
+      expect(steps[0].description).toBe('Algorithm started')
+      expect(steps[0].type).toBe(STEP_TYPES.VISIT)
+      expect(steps[0].array).toEqual([])
+      expect(steps[1].description).toBe('Algorithm completed')
+      expect(steps[1].type).toBe(STEP_TYPES.SORTED)
     })
   })
 })

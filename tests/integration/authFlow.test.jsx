@@ -8,9 +8,9 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { configureStore } from '@reduxjs/toolkit'
 import { BrowserRouter } from 'react-router-dom'
-import { useAuth } from '../../../src/hooks/useAuth'
-import AI from '../../../src/pages/AI/AI'
-import * as testUtils from '../../../tests/test-utils.jsx'
+import { useAuth } from '../../src/hooks/useAuth'
+import AI from '../../src/pages/AI/AI'
+import * as testUtils from '../../tests/test-utils.jsx'
 
 // Mock useAuth hook
 vi.mock('../../../src/hooks/useAuth', () => ({
@@ -21,7 +21,7 @@ vi.mock('../../../src/hooks/useAuth', () => ({
 const createMockStore = (initialState = {}) => {
   return configureStore({
     reducer: {
-      user: (state = { currentUser: null, loading: false }, action) => state,
+      user: (state = { currentUser: null, loading: false }, _action) => state,
     },
     preloadedState: initialState,
   })

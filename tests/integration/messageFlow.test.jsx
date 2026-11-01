@@ -4,19 +4,19 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { configureStore } from '@reduxjs/toolkit'
 import { BrowserRouter } from 'react-router-dom'
-import AI from '../../../src/pages/AI/AI'
-import * as testUtils from '../../../tests/test-utils.jsx'
+import AI from '../../src/pages/AI/AI'
+import * as testUtils from '../../tests/test-utils.jsx'
 
 // Create a mock store for testing
 const createMockStore = (initialState = {}) => {
   return configureStore({
     reducer: {
-      user: (state = { currentUser: testUtils.testFixtures.users.authenticated }, action) => state,
+      user: (state = { currentUser: testUtils.testFixtures.users.authenticated }, _action) => state,
       // Add other reducers as needed
     },
     preloadedState: initialState,
@@ -342,7 +342,7 @@ describe('Message Flow Integration Tests', () => {
       // Send multiple messages concurrently
       const messages = ['Msg 1', 'Msg 2', 'Msg 3']
 
-      const promises = messages.map(async (msg, index) => {
+      const promises = messages.map(async msg => {
         const inputField = screen.getByPlaceholderText('Message AlgoView AI...')
         await user.clear(inputField)
         await user.type(inputField, msg)

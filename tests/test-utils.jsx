@@ -6,7 +6,6 @@
 import { vi } from 'vitest'
 import { render } from '@testing-library/react'
 import { BrowserRouter } from 'react-router-dom'
-import userEvent from '@testing-library/user-event'
 
 // Mock Firebase services
 export const mockFirebase = {
@@ -215,12 +214,32 @@ export const mockScrollBehavior = () => {
   }
 }
 
+// Mock clipboard API for copy-to-clipboard tests
+export const mockClipboard = () => {
+  const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  const writeText = vi.fn().mockResolvedValue(undefined)
+
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  })
+
+  return () => {
+    if (originalClipboard) {
+      Object.defineProperty(navigator, 'clipboard', originalClipboard)
+    } else {
+      delete navigator.clipboard
+    }
+  }
+}
+
 // Create mock event handlers
 export const createMockHandlers = () => ({
   onSubmit: vi.fn(),
   onChange: vi.fn(),
   onClick: vi.fn(),
   onCopy: vi.fn(),
+  onClear: vi.fn(),
   onSelectChat: vi.fn(),
   onCreateChat: vi.fn().mockResolvedValue('new-chat-id'),
   onDeleteChat: vi.fn().mockResolvedValue(undefined),
@@ -266,6 +285,7 @@ export default {
   waitForAsync,
   mockResizeObserver,
   mockScrollBehavior,
+  mockClipboard,
   createMockHandlers,
   testHelpers,
 }

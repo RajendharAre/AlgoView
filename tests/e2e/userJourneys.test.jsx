@@ -9,8 +9,8 @@ import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { configureStore } from '@reduxjs/toolkit'
 import { BrowserRouter } from 'react-router-dom'
-import AI from '../../../src/pages/AI/AI'
-import * as testUtils from '../../../tests/test-utils.jsx'
+import AI from '../../src/pages/AI/AI'
+import * as testUtils from '../../tests/test-utils.jsx'
 
 // Mock useAuth hook
 vi.mock('../../../src/hooks/useAuth', async importOriginal => {
@@ -25,7 +25,7 @@ vi.mock('../../../src/hooks/useAuth', async importOriginal => {
 const createMockStore = (initialState = {}) => {
   return configureStore({
     reducer: {
-      user: (state = { currentUser: null, loading: false }, action) => state,
+      user: (state = { currentUser: null, loading: false }, _action) => state,
     },
     preloadedState: initialState,
   })
@@ -241,8 +241,6 @@ describe('End-to-End User Journey Tests', () => {
     })
 
     it('switches between multiple existing chats', async () => {
-      const existingChats = testUtils.testFixtures.chats.multipleChats
-
       // Mock authenticated user
       vi.mock('../../../src/hooks/useAuth', () => ({
         useAuth: vi.fn().mockReturnValue({

@@ -5,11 +5,8 @@ import userSlice, {
   clearError,
   registerUser,
   loginUser,
-  loginWithGoogle,
-  loginWithGitHub,
   signOut,
-  initializeAuthListener,
-} from '../../../src/store/slices/userSlice'
+} from '../../../../src/store/slices/userSlice'
 
 // Mock Firebase functions
 const mockCreateUserWithEmailAndPassword = vi.fn()

@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { BrowserRouter, useLocation } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { configureStore } from '@reduxjs/toolkit'
 import DSA from '../../../src/pages/DSA'
 
-// 🧩 Mock Sidebar
-vi.mock('../../../src/components/layout/Sidebar', () => ({
+// 🧩 Mock Sidebar (real module lives at src/components/Layout/Sidebar.jsx)
+vi.mock('../../../src/components/Layout/Sidebar', () => ({
   __esModule: true,
   default: () => <div data-testid="sidebar">Sidebar Component</div>,
 }))
@@ -19,9 +19,8 @@ vi.mock('framer-motion', () => ({
   AnimatePresence: ({ children }) => <div>{children}</div>,
 }))
 
-// 🧩 Mock lucide-react icons
+// 🧩 Mock lucide-react icons (icons actually imported by the DSA page)
 vi.mock('lucide-react', () => ({
-  Cpu: () => <div data-testid="cpu-icon" />,
   Menu: () => <div data-testid="menu-icon" />,
   X: () => <div data-testid="x-icon" />,
   Shuffle: () => <div data-testid="shuffle-icon" />,
@@ -72,6 +71,8 @@ describe('DSA Page', () => {
     )
 
     expect(screen.getByText('Data Structures & Algorithms')).toBeInTheDocument()
+    expect(screen.getByText('AlgoView')).toBeInTheDocument()
+    expect(screen.getByText('Browse Algorithms')).toBeInTheDocument()
   })
 
   it('renders sidebar component', () => {
@@ -85,13 +86,18 @@ describe('DSA Page', () => {
       </Provider>
     )
 
-    expect(screen.getByTestId('sidebar')).toBeInTheDocument()
+    // The page renders its own sidebar wrapper plus the imported Sidebar component
+    const sidebars = screen.getAllByTestId('sidebar')
+    expect(sidebars.length).toBeGreaterThan(0)
+
+    // Confirms the mocked Sidebar import resolves to the real module location
+    expect(screen.getByText('Sidebar Component')).toBeInTheDocument()
   })
 
-  it('shows collapsed sidebar icons when on visualization page', () => {
-    mockUseLocation.mockReturnValue({
-      pathname: '/dsa/visualization/bubbleSort',
-    })
+  it('shows an icon-only sidebar when collapsed', () => {
+    // Note: the sidebar is only rendered on the main /dsa and /dsa/algorithms
+    // routes (not on visualization routes), so collapse it from the /dsa page.
+    mockUseLocation.mockReturnValue({ pathname: '/dsa' })
 
     render(
       <Provider store={store}>
@@ -101,7 +107,20 @@ describe('DSA Page', () => {
       </Provider>
     )
 
-    const menuIcons = screen.getAllByTestId('menu-icon')
-    expect(menuIcons.length).toBeGreaterThan(0)
+    // Collapse the full sidebar via its close button
+    fireEvent.click(screen.getByTestId('x-icon'))
+
+    // The collapsed icon bar shows the menu toggle plus all category icons
+    expect(screen.getAllByTestId('menu-icon').length).toBeGreaterThan(0)
+    expect(screen.getByTestId('shuffle-icon')).toBeInTheDocument()
+    expect(screen.getByTestId('search-icon')).toBeInTheDocument()
+    expect(screen.getByTestId('git-branch-icon')).toBeInTheDocument()
+    expect(screen.getByTestId('binary-icon')).toBeInTheDocument()
+    expect(screen.getByTestId('bar-chart-icon')).toBeInTheDocument()
+    expect(screen.getByTestId('database-icon')).toBeInTheDocument()
+    expect(screen.getByTestId('lock-icon')).toBeInTheDocument()
+
+    // The full sidebar is hidden while collapsed
+    expect(screen.queryByTestId('sidebar')).not.toBeInTheDocument()
   })
 })

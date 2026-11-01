@@ -92,20 +92,19 @@ describe('Selection Sort Algorithm', () => {
     // Check that steps have the required properties
     steps.forEach(step => {
       expect(step).toHaveProperty('array')
-      expect(step).toHaveProperty('currentIndex')
-      expect(step).toHaveProperty('minIndex')
-      expect(step).toHaveProperty('comparingIndex')
-      expect(step).toHaveProperty('swapIndices')
-      expect(step).toHaveProperty('doneIndices')
-      expect(step).toHaveProperty('stepIndex')
+      expect(step).toHaveProperty('compared')
+      expect(step).toHaveProperty('swapping')
+      expect(step).toHaveProperty('doneIndex')
       expect(step).toHaveProperty('description')
     })
 
     // Check that the first step has the initial array
     expect(steps[0].array).toEqual(input)
+    expect(steps[0].description).toContain('Starting pass 1')
 
     // Check that the last step indicates completion
     const finalStep = steps[steps.length - 1]
-    expect(finalStep.description).toBe('Array is fully sorted')
+    expect(finalStep.description).toBe('Selection Sort complete!')
+    expect(finalStep.doneIndex).toBe(input.length)
   })
 })

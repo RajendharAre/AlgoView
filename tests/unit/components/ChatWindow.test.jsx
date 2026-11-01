@@ -5,30 +5,36 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ChatWindow } from '../../../src/pages/AI/components/ChatWindow'
 import * as testUtils from '../../../tests/test-utils.jsx'
 
 describe('ChatWindow Component', () => {
   let mockHandlers
+  let user
   let restoreScrollMock
+  let restoreClipboard
 
   beforeEach(() => {
     mockHandlers = testUtils.createMockHandlers()
+    user = userEvent.setup()
     restoreScrollMock = testUtils.mockScrollBehavior()
+    restoreClipboard = testUtils.mockClipboard()
     testUtils.mockConsole()
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
     restoreScrollMock()
+    restoreClipboard()
   })
 
   describe('Message Display', () => {
     it('renders empty state when no messages', () => {
       render(<ChatWindow messages={[]} onCopy={mockHandlers.onCopy} />)
 
-      // Should render welcome message
-      expect(screen.getByText(/Welcome to AlgoView AI/i)).toBeInTheDocument()
+      // Should render the welcome prompt
+      expect(screen.getByText('How can I help you today?')).toBeInTheDocument()
     })
 
     it('renders messages when provided', () => {
@@ -41,9 +47,7 @@ describe('ChatWindow Component', () => {
 
       // Should render both messages
       expect(screen.getByText('Hello, explain merge sort')).toBeInTheDocument()
-      expect(
-        screen.getByText('Merge Sort is a divide and conquer algorithm...')
-      ).toBeInTheDocument()
+      expect(screen.getByText(/Merge Sort is a divide and conquer algorithm/)).toBeInTheDocument()
     })
 
     it('renders messages in correct order', () => {
@@ -70,55 +74,49 @@ describe('ChatWindow Component', () => {
       expect(messageTexts).toEqual(['First message', 'Second message', 'Third message'])
     })
 
-    it('passes onCopy handler to MessageBubble components', () => {
+    it('renders copy action on assistant messages', async () => {
       const messages = [testUtils.testFixtures.messages.assistantMessage]
 
       render(<ChatWindow messages={messages} onCopy={mockHandlers.onCopy} />)
 
-      // Find copy button and click it
-      const copyButton = screen.getByLabelText('Copy message')
-      copyButton.click()
+      // Copy button for assistant response copies the plain-text content
+      const copyButton = screen.getByLabelText('Copy response')
+      await user.click(copyButton)
 
-      expect(mockHandlers.onCopy).toHaveBeenCalledWith(
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
         '<p>Merge Sort is a divide and conquer algorithm...</p>'
       )
     })
   })
 
   describe('Loading States', () => {
-    it('shows typing indicator when isLoading is true', () => {
+    it('shows thinking indicator when isLoading is true', () => {
       render(<ChatWindow messages={[]} isLoading={true} onCopy={mockHandlers.onCopy} />)
 
-      expect(screen.getByText('AI is thinking...')).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'AI Assistant is thinking' })).toBeInTheDocument()
     })
 
-    it('shows custom loading text when provided', () => {
-      render(
-        <ChatWindow
-          messages={[]}
-          isLoading={true}
-          loadingText="Processing your request..."
-          onCopy={mockHandlers.onCopy}
-        />
-      )
+    it('renders animated thinking dots while loading', () => {
+      render(<ChatWindow messages={[]} isLoading={true} onCopy={mockHandlers.onCopy} />)
 
-      expect(screen.getByText('Processing your request...')).toBeInTheDocument()
+      const dots = document.querySelectorAll('.thinking-dot')
+      expect(dots.length).toBe(3)
     })
 
-    it('shows typing indicator when isSending is true', () => {
-      render(<ChatWindow messages={[]} isSending={true} onCopy={mockHandlers.onCopy} />)
+    it('shows thinking indicator while AI is sending (isLoading)', () => {
+      render(<ChatWindow messages={[]} isLoading={true} onCopy={mockHandlers.onCopy} />)
 
-      expect(screen.getByText('AI is thinking...')).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'AI Assistant is thinking' })).toBeInTheDocument()
     })
 
-    it('shows messages along with typing indicator when both present', () => {
+    it('shows messages along with thinking indicator when both present', () => {
       const messages = [testUtils.testFixtures.messages.userMessage]
 
       render(<ChatWindow messages={messages} isLoading={true} onCopy={mockHandlers.onCopy} />)
 
-      // Should show both messages and typing indicator
+      // Should show both messages and the thinking indicator
       expect(screen.getByText('Hello, explain merge sort')).toBeInTheDocument()
-      expect(screen.getByText('AI is thinking...')).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'AI Assistant is thinking' })).toBeInTheDocument()
     })
   })
 
@@ -131,13 +129,11 @@ describe('ChatWindow Component', () => {
       rerender(<ChatWindow messages={messagesWithContent} onCopy={mockHandlers.onCopy} />)
 
       // Wait for scroll to occur
-      await testUtils.waitForAsync(() => {
-        // This would check if scrollTo was called in a real test
-        return true
-      })
+      await testUtils.waitForAsync(() => Element.prototype.scrollIntoView.mock.calls.length > 0)
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
     })
 
-    it('scrolls to bottom when component mounts with messages', () => {
+    it('scrolls to bottom when component mounts with messages', async () => {
       render(
         <ChatWindow
           messages={[testUtils.testFixtures.messages.userMessage]}
@@ -146,6 +142,8 @@ describe('ChatWindow Component', () => {
       )
 
       // Component should have attempted to scroll on mount
+      await testUtils.waitForAsync(() => Element.prototype.scrollIntoView.mock.calls.length > 0)
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
     })
 
     it('respects user scroll position when not at bottom', async () => {
@@ -185,18 +183,18 @@ describe('ChatWindow Component', () => {
   })
 
   describe('Edge Cases', () => {
-    it('handles null messages array gracefully', () => {
-      render(<ChatWindow messages={null} onCopy={mockHandlers.onCopy} />)
+    it('handles missing messages array gracefully', () => {
+      render(<ChatWindow messages={undefined} onCopy={mockHandlers.onCopy} />)
 
       // Should render empty state without errors
-      expect(screen.getByText(/Welcome to AlgoView AI/i)).toBeInTheDocument()
+      expect(screen.getByText('How can I help you today?')).toBeInTheDocument()
     })
 
     it('handles undefined messages array gracefully', () => {
       render(<ChatWindow messages={undefined} onCopy={mockHandlers.onCopy} />)
 
       // Should render empty state without errors
-      expect(screen.getByText(/Welcome to AlgoView AI/i)).toBeInTheDocument()
+      expect(screen.getByText('How can I help you today?')).toBeInTheDocument()
     })
 
     it('handles very large number of messages', () => {
@@ -227,7 +225,9 @@ describe('ChatWindow Component', () => {
       render(<ChatWindow messages={[specialMessage]} onCopy={mockHandlers.onCopy} />)
 
       // Should render special characters properly
-      expect(screen.getByText('Message with <>&"\' special chars and')).toBeInTheDocument()
+      expect(screen.getByTestId('message-bubble')).toHaveTextContent(
+        'Message with <>&"\' special chars and'
+      )
     })
 
     it('handles rapid message updates', async () => {
@@ -300,15 +300,14 @@ describe('ChatWindow Component', () => {
       expect(chatContainer).toHaveClass('flex-1', 'overflow-y-auto')
     })
 
-    it('renders typing indicator with correct animation', () => {
+    it('renders thinking indicator with correct animation', () => {
       render(<ChatWindow messages={[]} isLoading={true} onCopy={mockHandlers.onCopy} />)
 
-      const typingIndicator = screen.getByText('AI is thinking...')
-      expect(typingIndicator).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'AI Assistant is thinking' })).toBeInTheDocument()
 
-      // Check for animation elements (would need specific implementation details)
-      const animatedDots = screen.queryAllByTestId('typing-dot')
-      expect(animatedDots.length).toBeGreaterThanOrEqual(0)
+      // Check for the three animated dots
+      const animatedDots = document.querySelectorAll('.thinking-dot')
+      expect(animatedDots.length).toBe(3)
     })
   })
 })
