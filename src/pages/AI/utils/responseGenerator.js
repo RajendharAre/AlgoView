@@ -182,107 +182,45 @@ You are an expert educator. Provide the best possible learning experience with c
  * @returns {Promise<string>} Markdown formatted response from Gemini AI
  */
 export async function generateResponse(input) {
-  // Check if Gemini API key is available
-  const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY
-
-  console.log('🤖 Initializing AI response generator...')
-  console.log('Gemini API Key available:', geminiApiKey ? '✅ Yes' : '❌ No')
-
   // Detect if user is asking for a table
   const requestingTable = isTableRequest(input)
   const systemPrompt = requestingTable ? getTableFormattingPrompt(input) : SYSTEM_PROMPT
 
-  if (requestingTable) {
-    console.log('📊 Detected table request - using specialized table formatting prompt')
-  }
-
-  // Try to use Gemini API with system prompt
-  if (geminiApiKey && geminiApiKey !== 'your_gemini_api_key_here') {
-    try {
-      console.log('📡 Connecting to Gemini API...')
-      console.log('👤 User query:', input)
-      const response = await callGeminiAPI(input, systemPrompt)
-      console.log('✅ Gemini AI response received successfully')
-      return response
-    } catch (error) {
-      console.warn('⚠️ Gemini API Error:', error.message)
-      console.log('📋 Falling back to default response...')
-      return getDefaultResponse(input)
-    }
-  } else {
-    console.log('⚠️ Gemini API key not configured')
-    console.log(
-      '💾 Using default response (add VITE_GEMINI_API_KEY to .env for better AI responses)'
-    )
+  try {
+    return await callGeminiAPI(input, systemPrompt)
+  } catch (error) {
+    console.warn('AI proxy unavailable, using default response:', error.message)
     return getDefaultResponse(input)
   }
 }
 
 /**
- * Call the Gemini API with system prompt
+ * Call the Gemini Cloud Function proxy. The API key stays server-side.
  * @param {string} input - User input
  * @param {string} systemPrompt - System prompt to guide AI behavior
  * @returns {Promise<string>} Markdown formatted AI response
  */
 async function callGeminiAPI(input, systemPrompt) {
-  const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY
+  const response = await fetch('/cf/geminiProxy', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ input, systemPrompt }),
+  })
 
-  try {
-    console.log('🔄 Preparing API request with system prompt...')
-
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [
-              {
-                text: systemPrompt,
-              },
-            ],
-          },
-          contents: [
-            {
-              parts: [
-                {
-                  text: input,
-                },
-              ],
-            },
-          ],
-        }),
-      }
-    )
-
-    console.log('📨 API request sent, waiting for response...')
-    console.log('Response status:', response.status)
-
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error('❌ API Error Response:', errorText)
-      throw new Error(`API request failed with status ${response.status}: ${errorText}`)
-    }
-
-    const data = await response.json()
-    console.log('📦 Response data received from Gemini')
-
-    const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text || ''
-
-    if (!textResponse) {
-      console.warn('⚠️ Empty response from Gemini API')
-      throw new Error('Empty response from Gemini API')
-    }
-
-    console.log('✅ AI response extracted successfully')
-    return textResponse
-  } catch (error) {
-    console.error('❌ Error calling Gemini API:', error)
-    throw error
+  if (!response.ok) {
+    throw new Error(`AI proxy request failed with status ${response.status}`)
   }
+
+  const data = await response.json()
+  const textResponse = data?.text || ''
+
+  if (!textResponse) {
+    throw new Error('Empty response from AI proxy')
+  }
+
+  return textResponse
 }
 
 /**

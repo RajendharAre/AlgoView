@@ -74,11 +74,10 @@ export default function AI() {
 
       // Send a helpful error message
       const errorMessage = `I encountered an error while processing your request. This might be because:
-- The Gemini API key is not configured (add VITE_GEMINI_API_KEY to .env)
+- The AI assistant service is temporarily unavailable
 - There's a network connectivity issue
-- The API service is temporarily unavailable
 
-Please try again, or make sure your API key is properly configured for better responses.`
+Please try again in a moment.`
       try {
         await sendFirebaseMessage('assistant', errorMessage)
       } catch (sendError) {

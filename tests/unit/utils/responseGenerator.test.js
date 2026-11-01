@@ -6,129 +6,85 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { generateResponse } from '../../../src/pages/AI/utils/responseGenerator'
 
+const proxyResponse = text => ({
+  ok: true,
+  status: 200,
+  json: async () => ({ text }),
+})
+
 describe('responseGenerator Utility', () => {
   beforeEach(() => {
     // Clear console logs to reduce test noise
     console.log = vi.fn()
     console.warn = vi.fn()
     console.error = vi.fn()
+
+    // Default: the proxy is unreachable, so tests exercise the fallback path.
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   describe('generateResponse Function', () => {
-    it('returns default response when no API key is available', async () => {
-      // Mock environment without API key
-      const originalEnv = process.env
-      process.env = { ...process.env, VITE_GEMINI_API_KEY: undefined }
-
+    it('falls back to the default response when the AI proxy is unreachable', async () => {
       const response = await generateResponse('Hello')
 
-      expect(response).toContain('I am an AI assistant designed to help you understand algorithms')
-      expect(response).toContain('You can ask me about:')
-      expect(response).toContain('Sorting algorithms')
-      expect(response).toContain('Searching algorithms')
-
-      process.env = originalEnv
+      expect(response).toContain('### Welcome to AlgoView AI')
+      expect(response).toContain(
+        "I'm your AI assistant for **Algorithms**, **Data Structures**, and **Web Development**!"
+      )
+      expect(response).toContain('QuickSort, MergeSort, BubbleSort')
+      expect(response).toContain('Binary Search, Linear Search')
     })
 
-    it('returns default response when API key is placeholder', async () => {
-      // Mock environment with placeholder API key
-      const originalEnv = process.env
-      process.env = { ...process.env, VITE_GEMINI_API_KEY: 'your_gemini_api_key_here' }
+    it('falls back to the default response when the AI proxy returns an error', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({ ok: false, status: 502, json: async () => ({}) })
+      )
 
       const response = await generateResponse('Explain merge sort')
 
       expect(response).toContain('Merge Sort Explained')
       expect(response).toContain('divide and conquer')
       expect(response).toContain('O(n log n)')
-
-      process.env = originalEnv
     })
 
-    it('attempts API call when valid API key is available', async () => {
-      // Mock fetch to simulate API call
-      const mockFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          candidates: [
-            {
-              content: {
-                parts: [{ text: 'API response' }],
-              },
-            },
-          ],
-        }),
-      })
-
-      global.fetch = mockFetch
-
-      const originalEnv = process.env
-      process.env = { ...process.env, VITE_GEMINI_API_KEY: 'valid-api-key' }
-
-      await generateResponse('Hello')
-
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining(
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=valid-api-key'
-        ),
-        expect.any(Object)
-      )
-
-      process.env = originalEnv
-      delete global.fetch
-    })
-
-    it('falls back to default response when API call fails', async () => {
-      // Mock fetch to simulate API failure
-      const mockFetch = vi.fn().mockResolvedValue({
-        ok: false,
-        status: 400,
-        text: async () => 'Bad Request',
-      })
-
-      global.fetch = mockFetch
-
-      const originalEnv = process.env
-      process.env = { ...process.env, VITE_GEMINI_API_KEY: 'valid-api-key' }
+    it('posts the user input and system prompt to the AI proxy', async () => {
+      const mockFetch = vi.fn().mockResolvedValue(proxyResponse('API response'))
+      vi.stubGlobal('fetch', mockFetch)
 
       const response = await generateResponse('Hello')
 
-      expect(response).toContain('I am an AI assistant designed to help you understand algorithms')
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+      expect(mockFetch).toHaveBeenCalledWith(
+        '/cf/geminiProxy',
+        expect.objectContaining({
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
+      )
 
-      process.env = originalEnv
-      delete global.fetch
+      const body = JSON.parse(mockFetch.mock.calls[0][1].body)
+      expect(body.input).toBe('Hello')
+      expect(body.systemPrompt.length).toBeGreaterThan(0)
+
+      expect(response).toBe('API response')
     })
 
     it('handles API response with proper formatting', async () => {
-      // Mock fetch to return formatted text
-      const mockFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          candidates: [
-            {
-              content: {
-                parts: [{ text: 'This is **bold** and *italic* text.' }],
-              },
-            },
-          ],
-        }),
-      })
-
-      global.fetch = mockFetch
-
-      const originalEnv = process.env
-      process.env = { ...process.env, VITE_GEMINI_API_KEY: 'valid-api-key' }
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(proxyResponse('This is **bold** text.')))
 
       const response = await generateResponse('Hello')
 
-      expect(response).toContain('<strong>bold</strong>')
-      expect(response).toContain('<em>italic</em>')
-
-      process.env = originalEnv
-      delete global.fetch
+      // Markdown responses are passed through as-is (no HTML conversion)
+      expect(response).toContain('**bold**')
+      expect(response).not.toContain('<strong>')
     })
   })
 
@@ -138,32 +94,34 @@ describe('responseGenerator Utility', () => {
 
       const response = await generateResponse(longInput)
 
-      expect(response).toContain('I am an AI assistant designed to help you understand algorithms')
+      expect(response).toContain('### Welcome to AlgoView AI')
     })
 
     it('handles special characters in input', async () => {
       const response = await generateResponse('Explain <>&"\' special chars in algorithms')
 
-      expect(response).toContain('I am an AI assistant')
+      expect(response).toContain('### Welcome to AlgoView AI')
     })
 
     it('handles Unicode characters', async () => {
       const response = await generateResponse('Explain algorithms in 🚀🚀🚀')
 
-      expect(response).toContain('I am an AI assistant')
+      expect(response).toContain('### Welcome to AlgoView AI')
     })
 
-    it('handles null and undefined inputs gracefully', async () => {
-      // These should be treated as empty strings by the function
+    it('handles empty string input gracefully', async () => {
+      // Empty strings are treated as regular input and return the default response.
+      // Note: null/undefined inputs are NOT handled by the current implementation
+      // (isTableRequest calls input.toLowerCase()).
       const response = await generateResponse('')
 
-      expect(response).toContain('I am an AI assistant')
+      expect(response).toContain('### Welcome to AlgoView AI')
     })
 
     it('handles input with only whitespace', async () => {
       const response = await generateResponse('   \n\t  ')
 
-      expect(response).toContain('I am an AI assistant')
+      expect(response).toContain('### Welcome to AlgoView AI')
     })
   })
 
@@ -184,50 +142,12 @@ describe('responseGenerator Utility', () => {
     })
 
     it('formatting function is efficient', async () => {
-      // Test the overall function efficiency by simulating multiple API responses
       const mockFetch = vi
         .fn()
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({
-            candidates: [
-              {
-                content: {
-                  parts: [{ text: 'Text 0 with **bold** and *italic*' }],
-                },
-              },
-            ],
-          }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({
-            candidates: [
-              {
-                content: {
-                  parts: [{ text: 'Text 1 with **bold** and *italic*' }],
-                },
-              },
-            ],
-          }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({
-            candidates: [
-              {
-                content: {
-                  parts: [{ text: 'Text 2 with **bold** and *italic*' }],
-                },
-              },
-            ],
-          }),
-        })
-
-      global.fetch = mockFetch
-
-      const originalEnv = process.env
-      process.env = { ...process.env, VITE_GEMINI_API_KEY: 'valid-api-key' }
+        .mockResolvedValueOnce(proxyResponse('Text 0 with **bold** and *italic*'))
+        .mockResolvedValueOnce(proxyResponse('Text 1 with **bold** and *italic*'))
+        .mockResolvedValueOnce(proxyResponse('Text 2 with **bold** and *italic*'))
+      vi.stubGlobal('fetch', mockFetch)
 
       const startTime = performance.now()
 
@@ -242,9 +162,6 @@ describe('responseGenerator Utility', () => {
       const totalTime = endTime - startTime
 
       expect(totalTime).toBeLessThan(1000) // Should be fast
-
-      process.env = originalEnv
-      delete global.fetch
     })
   })
 
@@ -254,8 +171,9 @@ describe('responseGenerator Utility', () => {
 
       const response = await generateResponse(maliciousInput)
 
-      // Response should not execute scripts but may contain the text
-      expect(response).toContain('I am an AI assistant')
+      // The default response is sanitized educational content rather than the raw input
+      expect(response).toContain('### Welcome to AlgoView AI')
+      expect(response).not.toContain('<script>alert("xss")</script>')
     })
 
     it('handles HTML injection attempts', async () => {
@@ -263,7 +181,8 @@ describe('responseGenerator Utility', () => {
 
       const response = await generateResponse(htmlInjection)
 
-      expect(response).toContain('I am an AI assistant')
+      expect(response).toContain('### Welcome to AlgoView AI')
+      expect(response).not.toContain('<img src="x" onerror="alert(1)">')
     })
   })
 })

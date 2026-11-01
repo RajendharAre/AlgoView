@@ -3,15 +3,6 @@
  * Run with: node src/pages/AI/utils/test-responses.js
  */
 
-// Mock import.meta.env
-globalThis.import = {
-  meta: {
-    env: {
-      VITE_GEMINI_API_KEY: undefined,
-    },
-  },
-}
-
 // Import the response generator
 const fs = require('fs')
 const path = require('path')

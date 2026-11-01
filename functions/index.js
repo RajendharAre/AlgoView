@@ -24,6 +24,7 @@ import {
 } from './emailVerification.js'
 
 export { leetcodeProxy } from './leetcodeProxy.js'
+export { geminiProxy } from './geminiProxy.js'
 
 // Initialize Firebase Admin SDK (needed for password reset)
 admin.initializeApp()
