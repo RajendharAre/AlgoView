@@ -28,7 +28,7 @@ describe('Header Component', () => {
       render(<Header />)
 
       expect(screen.getByText('AlgoView AI')).toBeInTheDocument()
-      expect(screen.getByText('Algorithm Assistant')).toBeInTheDocument()
+      expect(screen.getByText('AI-Powered Educational Assistant')).toBeInTheDocument()
     })
 
     it('renders with custom title and subtitle', () => {
@@ -38,19 +38,17 @@ describe('Header Component', () => {
       expect(screen.getByText('Custom Subtitle')).toBeInTheDocument()
     })
 
-    it('renders online status indicator when isOnline is true', () => {
+    it('renders online status when online', () => {
       render(<Header isOnline={true} />)
 
-      const statusIndicator = screen.getByTestId('online-status')
-      expect(statusIndicator).toBeInTheDocument()
-      expect(statusIndicator).toHaveClass('bg-green-500')
+      expect(screen.getByText('Online')).toBeInTheDocument()
     })
 
-    it('does not render online status when isOnline is false', () => {
+    it('shows default responses status when offline', () => {
       render(<Header isOnline={false} />)
 
-      const statusIndicators = screen.queryByTestId('online-status')
-      expect(statusIndicators).not.toBeInTheDocument()
+      expect(screen.getByText('Default Responses')).toBeInTheDocument()
+      expect(screen.queryByText('Online')).not.toBeInTheDocument()
     })
 
     it('renders clear chat button', () => {
@@ -69,19 +67,19 @@ describe('Header Component', () => {
   })
 
   describe('Status Display', () => {
-    it('shows online status with proper animation', () => {
+    it('shows online status with accent styling', () => {
       render(<Header isOnline={true} />)
 
-      const statusIndicator = screen.getByTestId('online-status')
-      expect(statusIndicator).toHaveClass('animate-pulse')
+      const statusText = screen.getByText('Online')
+      expect(statusText).toHaveClass('text-[var(--accent,#10a37f)]')
     })
 
-    it('displays offline status properly', () => {
+    it('displays default responses status properly', () => {
       render(<Header isOnline={false} />)
 
-      const statusText = screen.getByText('Offline')
+      const statusText = screen.getByText('Default Responses')
       expect(statusText).toBeInTheDocument()
-      expect(statusText).toHaveClass('text-gray-400')
+      expect(statusText).toHaveClass('text-amber-400')
     })
 
     it('shows connecting status when transitioning', () => {
@@ -103,15 +101,15 @@ describe('Header Component', () => {
     it('disables clear button when disabled prop is true', () => {
       render(<Header onClear={mockHandlers.onClear} disabled={true} />)
 
-      const clearButton = screen.getByLabelText('Clear chat')
+      const clearButton = screen.getByLabelText('Clear chat disabled')
       expect(clearButton).toBeDisabled()
     })
 
     it('shows disabled styling when disabled', () => {
       render(<Header onClear={mockHandlers.onClear} disabled={true} />)
 
-      const clearButton = screen.getByLabelText('Clear chat')
-      expect(clearButton).toHaveClass('opacity-50', 'cursor-not-allowed')
+      const clearButton = screen.getByLabelText('Clear chat disabled')
+      expect(clearButton).toHaveClass('disabled:opacity-40')
     })
 
     it('clear button has proper aria-label based on disabled state', () => {
@@ -139,14 +137,14 @@ describe('Header Component', () => {
       const { container } = render(<Header />)
 
       const header = container.firstChild
-      expect(header).toHaveClass('border-b', 'bg-white', 'dark:bg-gray-800')
+      expect(header).toHaveClass('flex', 'items-center', 'justify-between', 'flex-1')
     })
 
     it('renders with proper spacing and layout', () => {
       render(<Header />)
 
       const titleElement = screen.getByText('AlgoView AI')
-      const subtitleElement = screen.getByText('Algorithm Assistant')
+      const subtitleElement = screen.getByText('AI-Powered Educational Assistant')
 
       expect(titleElement).toBeInTheDocument()
       expect(subtitleElement).toBeInTheDocument()
@@ -186,10 +184,10 @@ describe('Header Component', () => {
       render(<Header />)
 
       const title = screen.getByText('AlgoView AI')
-      const subtitle = screen.getByText('Algorithm Assistant')
+      const subtitle = screen.getByText('AI-Powered Educational Assistant')
 
-      expect(title).toHaveClass('text-gray-900', 'dark:text-white')
-      expect(subtitle).toHaveClass('text-gray-500')
+      expect(title).toHaveClass('text-[var(--text-primary,#ececf1)]')
+      expect(subtitle.parentElement).toHaveClass('text-[var(--text-secondary,#8e8ea0)]')
     })
   })
 
@@ -279,12 +277,12 @@ describe('Header Component', () => {
       expect(titleElement).toBeInTheDocument()
     })
 
-    it('online status indicator uses proper theme colors', () => {
-      render(<Header isOnline={true} />)
+    it('status indicator dot uses theme-based colors', () => {
+      render(<Header isOnline={false} />)
 
-      const statusIndicator = screen.getByTestId('online-status')
-      // Should work with both light and dark themes
-      expect(statusIndicator).toBeInTheDocument()
+      const statusText = screen.getByText('Default Responses')
+      const indicatorDot = statusText.querySelector('span')
+      expect(indicatorDot).toHaveClass('bg-[var(--text-secondary,#8e8ea0)]')
     })
 
     it('icons are properly colored for theme', () => {
