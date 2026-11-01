@@ -44,6 +44,11 @@
         "region": "us-central1"
       },
       {
+        "source": "/api/leetcode/**",
+        "function": "leetcodeProxy",
+        "region": "us-central1"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

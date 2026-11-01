@@ -18,7 +18,10 @@ import {
   AlertTriangle,
   Star,
 } from 'lucide-react'
-import { validateProblemSolved, fetchRecentSubmissions } from '../../../services/leetcodeService'
+import {
+  validateProblemSolved,
+  LeetCodeUnavailableError,
+} from '../../../services/leetcodeService'
 import { useAuth } from '../../../hooks/useAuth'
 import { useProfile } from '../../../hooks/useProfile'
 import { doc, setDoc, getDoc, onSnapshot, updateDoc, deleteField } from 'firebase/firestore'
@@ -167,18 +170,7 @@ const Practice = () => {
       const slug = problem.leetcodeSlug || session.leetcodeSlug || problem.id
 
       try {
-        let solved = await validateProblemSolved(leetcodeUsername, slug, session.clickedAt)
-
-        if (!solved) {
-          try {
-            const subs = await fetchRecentSubmissions(leetcodeUsername)
-            solved = subs.some(
-              s => s.titleSlug === slug && (s.status === 'Accepted' || s.status === 10)
-            )
-          } catch {
-            solved = false
-          }
-        }
+        const solved = await validateProblemSolved(leetcodeUsername, slug, session.clickedAt)
 
         if (solved) {
           // Firebase update in background
@@ -226,7 +218,9 @@ const Practice = () => {
         showPopup(
           'error',
           'Verification Error',
-          'Could not verify your solution.\n\nPlease check:\n1. Your LeetCode username is correct\n2. Your profile is public\n3. Backend server is running',
+          error instanceof LeetCodeUnavailableError
+            ? `${error.message}\n\nPlease try again in a moment.`
+            : 'Could not verify your solution.\n\nPlease check that your LeetCode username is correct and your profile is public.',
           problem.title,
           8000
         )
@@ -334,24 +328,15 @@ const Practice = () => {
 
         // Check LeetCode directly for recent submission
         let isSolved = false
+        let verificationFailed = false
         try {
           const session = userSessions[lastId]
           if (session) {
             const slug = problem.leetcodeSlug || session.leetcodeSlug || problem.id
             isSolved = await validateProblemSolved(leetcodeUsername, slug, session.clickedAt)
-
-            if (!isSolved) {
-              try {
-                const subs = await fetchRecentSubmissions(leetcodeUsername)
-                isSolved = subs.some(
-                  s => s.titleSlug === slug && (s.status === 'Accepted' || s.status === 10)
-                )
-              } catch {
-                isSolved = false
-              }
-            }
           }
         } catch (e) {
+          verificationFailed = true
           console.error('[FOCUS] Validation error:', e.message)
         }
 
@@ -382,6 +367,19 @@ const Practice = () => {
           ssRemove(ssPopupKey(problem.id))
           ssRemove(SS_LAST_CLICKED)
           currentProblemRef.current = null
+          return
+        }
+
+        if (verificationFailed) {
+          ssSet(ssPopupKey(lastId), 'true')
+          showPopup(
+            'warning',
+            'Could Not Check LeetCode',
+            'We could not reach LeetCode to verify your progress. Use the verify button (↻) to try again.',
+            problem.title,
+            8000
+          )
+          focusTimerRef.current = null
           return
         }
 

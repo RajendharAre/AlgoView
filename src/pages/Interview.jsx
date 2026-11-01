@@ -3,6 +3,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useSelector } from 'react-redux'
 import { Calendar, Clock, Zap, CheckCircle, Loader, AlertCircle } from 'lucide-react'
 import { APP_COLORS, APP_SHADOWS } from '../constants/sitePalette'
+import { apiUrl } from '../lib/api'
 
 const COLORS = APP_COLORS
 const SHADOWS = APP_SHADOWS
@@ -70,7 +71,7 @@ const Interview = () => {
     if (status === 'waiting' && sessionId) {
       pollInterval = setInterval(async () => {
         try {
-          const response = await fetch(`/api/interview/${sessionId}`)
+          const response = await fetch(apiUrl(`/api/interview/${sessionId}`))
           const data = await response.json()
 
           if (data.success && data.session.status === 'accepted') {
@@ -119,7 +120,7 @@ const Interview = () => {
       })
 
       // Send interview request to server
-      const response = await fetch('/api/interview/request', {
+      const response = await fetch(apiUrl('/api/interview/request'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -680,7 +681,7 @@ const Interview = () => {
       console.log('📝 Submitting review for session:', sessionId)
       console.log('📤 Request payload:', requestPayload)
 
-      const response = await fetch(`/api/interview/${sessionId}/review`, {
+      const response = await fetch(apiUrl(`/api/interview/${sessionId}/review`), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

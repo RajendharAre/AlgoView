@@ -1,6 +1,7 @@
 import functions from 'firebase-functions'
 import admin from 'firebase-admin'
 import sgMail from '@sendgrid/mail'
+import { setCors } from './cors.js'
 import {
   RESET_CODE_TTL_MS,
   checkSendCooldown,
@@ -22,33 +23,10 @@ import {
   validateVerificationCode,
 } from './emailVerification.js'
 
+export { leetcodeProxy } from './leetcodeProxy.js'
+
 // Initialize Firebase Admin SDK (needed for password reset)
 admin.initializeApp()
-
-// Only allow the app's own origins. Requests proxied through Firebase
-// Hosting rewrites (same-origin /cf/*) never need CORS headers at all.
-const ALLOWED_ORIGINS = [
-  'https://algoview.me',
-  'https://www.algoview.me',
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  'http://localhost:5173',
-]
-
-function isAllowedOrigin(origin) {
-  return Boolean(origin) && ALLOWED_ORIGINS.includes(origin)
-}
-
-// Set CORS headers on every response
-function setCors(req, res) {
-  const origin = req.headers.origin
-  if (isAllowedOrigin(origin)) {
-    res.set('Access-Control-Allow-Origin', origin)
-    res.set('Vary', 'Origin')
-  }
-  res.set('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  res.set('Access-Control-Allow-Headers', 'Content-Type')
-}
 
 // Initialize SendGrid later, not at module load time
 let sendgridKey = null
