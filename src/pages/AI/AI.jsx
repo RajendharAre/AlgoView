@@ -59,13 +59,10 @@ export default function AI() {
 
     try {
       // Step 1: Send user message (optimistic update handled by hook)
-      console.log('📤 User message:', userMessage)
       await sendFirebaseMessage('user', userMessage)
 
       // Step 2: Generate AI response with proper prompting
-      console.log('🤖 Generating AI response...')
       const aiResponse = await generateResponse(userMessage)
-      console.log('✅ AI response generated')
 
       // Step 3: Send AI response (optimistic update handled by hook)
       await sendFirebaseMessage('assistant', aiResponse)

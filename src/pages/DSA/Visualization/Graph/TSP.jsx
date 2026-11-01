@@ -48,7 +48,6 @@ const TSP = () => {
     // If startNodeId was null (all nodes deleted), set first node as depot
     if (!startNodeId) {
       setStartNodeId(newNode.id)
-      console.log('🔧 Auto-set depot to first node:', newNode.label)
     }
 
     resetAlgoState()
@@ -84,51 +83,33 @@ const TSP = () => {
   const sleep = () => new Promise(r => setTimeout(r, speedRef.current))
 
   const solveTSP = async () => {
-    console.log(
-      '🔧 solveTSP called - isRunning:',
-      isRunning,
-      'nodes:',
-      nodes.length,
-      'startNodeId:',
-      startNodeId
-    )
-
     if (isRunning || nodes.length < 3 || !startNodeId) {
       const msg = `Need at least 3 nodes and a valid depot to start. (nodes: ${nodes.length}, startNodeId: ${startNodeId})`
       setStatus(msg)
-      console.log('❌', msg)
       return
     }
 
     // Validate that startNodeId exists in current nodes
     const validStart = nodes.find(n => n.id === startNodeId)
-    console.log('✓ Validation: startNodeId exists?', !!validStart)
     if (!validStart) {
       setStartNodeId(nodes[0]?.id || null)
       setStatus('Invalid start node. Set a new depot and try again.')
-      console.log('❌ Invalid start node')
       return
     }
 
     setIsRunning(true)
     isRunningRef.current = true
-    console.log('🚀 Starting algorithm...')
 
     let localBestPath = []
     let localMinCost = Infinity
     let currentNodesCount = nodes.length
-    console.log('📊 Algorithm config - nodes to visit:', currentNodesCount)
 
     const backtrack = async (currId, visitedSet, path, cost) => {
       if (!isRunningRef.current) {
-        console.log('⏸️ Algorithm interrupted')
         return
       }
 
       setCurrentPath([...path])
-      console.log(
-        `📍 Visiting: node=${currId}, path=${path.join(',')}  visited=${visitedSet.size}/${currentNodesCount}`
-      )
 
       // Check if all nodes have been visited
       if (visitedSet.size === currentNodesCount) {
@@ -142,7 +123,6 @@ const TSP = () => {
 
         const returnDist = calculateDistance(lastNode, startNode)
         const totalCost = cost + returnDist
-        console.log(`✅ Complete path found! Cost: ${totalCost}, LocalMin: ${localMinCost}`)
 
         if (totalCost < localMinCost) {
           localMinCost = totalCost
@@ -150,7 +130,6 @@ const TSP = () => {
           setMinCost(totalCost)
           setBestPath(localBestPath)
           setStatus(`✓ Found better route! Cost: ${totalCost}`)
-          console.log(`🎯 New best path: ${localBestPath.join(' → ')}`)
         }
         await sleep()
         return
@@ -169,9 +148,6 @@ const TSP = () => {
 
           // Pruning: skip if current path cost plus this edge exceeds best known
           if (cost + dist >= localMinCost) {
-            console.log(
-              `⏭️  Pruned: edge ${currId}→${nextNode.id}, cost ${cost + dist} >= ${localMinCost}`
-            )
             continue
           }
 
@@ -186,20 +162,16 @@ const TSP = () => {
 
     // Initialize and start backtracking
     const initialVisited = new Set([startNodeId])
-    console.log(`🔄 Starting backtracking from node ${startNodeId}`)
     await backtrack(startNodeId, initialVisited, [startNodeId], 0)
 
     setIsRunning(false)
     isRunningRef.current = false
     setCurrentPath([])
 
-    console.log(`🏁 Algorithm complete. Best path found:`, localBestPath, `Cost: ${localMinCost}`)
     if (localBestPath.length > 0) {
       setStatus(`✓ Completed! Optimal cost: ${localMinCost}`)
-      console.log('✅ SUCCESS - Path found')
     } else {
       setStatus('No solution found or search was interrupted.')
-      console.log('❌ NO PATH - Algorithm ran but found nothing')
     }
   }
 

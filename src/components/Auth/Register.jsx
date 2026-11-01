@@ -200,7 +200,6 @@ const Register = ({ onSwitchToLogin }) => {
       // Sign the new user in so the app picks them up as before
       await signInWithEmailAndPassword(auth, formData.email, formData.password)
 
-      console.log('User registered and verified successfully:', formData.email)
       setSuccess('Email verified successfully! Welcome to AlgoView.')
       setVerificationStep(false)
     } catch (error) {
@@ -270,7 +269,6 @@ const Register = ({ onSwitchToLogin }) => {
 
     try {
       const result = await signInWithPopup(auth, provider)
-      console.log('Social login successful:', result.user)
 
       // Create user document in Firestore for social login users
       await setDoc(

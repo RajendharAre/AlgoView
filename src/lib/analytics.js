@@ -13,7 +13,6 @@ import ReactGA from 'react-ga4'
 export const initializeGA = measurementId => {
   try {
     ReactGA.initialize(measurementId)
-    console.log('✅ Google Analytics 4 initialized:', measurementId)
   } catch (error) {
     console.error('❌ GA4 initialization error:', error)
   }
@@ -30,7 +29,6 @@ export const trackPageView = (path, title = '') => {
       page: path,
       title: title || document.title,
     })
-    console.log('📊 Page view tracked:', path)
   } catch (error) {
     console.error('❌ Page view tracking error:', error)
   }
@@ -43,7 +41,6 @@ export const trackPageView = (path, title = '') => {
 export const trackEvent = (eventName, eventData = {}) => {
   try {
     ReactGA.event(eventName, eventData)
-    console.log('📍 Event tracked:', eventName, eventData)
   } catch (error) {
     console.error('❌ Event tracking error:', error)
   }

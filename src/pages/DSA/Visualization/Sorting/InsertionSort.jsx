@@ -24,9 +24,7 @@ const InsertionSortVisualization = () => {
         customColors={insertionSortColors}
         allowUserInput={true}
         complexityInfo={insertionSortInfo.complexity}
-        onComplete={results => {
-          console.log('Insertion Sort completed:', results)
-        }}
+        onComplete={() => {}}
       />
     </div>
   )

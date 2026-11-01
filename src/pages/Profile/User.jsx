@@ -239,8 +239,6 @@ const UserProfile = () => {
           },
         }))
       }
-
-      console.log('Social profiles saved successfully!')
     } catch (error) {
       console.error('Error saving social profiles:', error)
     }

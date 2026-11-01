@@ -13,7 +13,6 @@ const DSAContributeNew = () => {
   const handleSubmit = e => {
     e.preventDefault()
     // Handle submission logic here
-    console.log({ title, category, content, tags, difficulty })
   }
 
   return (

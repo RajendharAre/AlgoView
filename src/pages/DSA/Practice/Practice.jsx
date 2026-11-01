@@ -100,7 +100,6 @@ const Practice = () => {
       autoDismissRef.current = null
     }
 
-    console.log(`[POPUP] Show: "${title}" | problem="${problemTitle}" | dismiss=${autoDismissMs}ms`)
     setPopup({ isOpen: true, type, title, message, problemTitle })
 
     // Track stats
@@ -110,7 +109,6 @@ const Practice = () => {
 
     if (autoDismissMs > 0) {
       autoDismissRef.current = setTimeout(() => {
-        console.log(`[POPUP] Auto-dismiss: "${title}"`)
         setPopup(p => ({ ...p, isOpen: false }))
         autoDismissRef.current = null
       }, autoDismissMs)
@@ -123,7 +121,6 @@ const Practice = () => {
       clearTimeout(autoDismissRef.current)
       autoDismissRef.current = null
     }
-    console.log('[POPUP] Closed by user')
     setPopup(p => ({ ...p, isOpen: false }))
   }, [])
 
@@ -268,7 +265,6 @@ const Practice = () => {
       ssRemove(ssPopupKey(problem.id)) // fresh click = allow popup again
 
       // 6. IMMEDIATELY open LeetCode (no delay, no intermediate state)
-      console.log(`[CLICK] Opening: ${problem.title} → ${problem.leetcodeUrl}`)
       window.open(problem.leetcodeUrl, '_blank')
 
       // 7. Save session to Firebase in background
@@ -292,7 +288,6 @@ const Practice = () => {
     const handleFocus = async () => {
       // Skip initial page load
       if (isInitialLoad.current) {
-        console.log('[FOCUS] Initial load — skipped')
         return
       }
 
@@ -301,7 +296,6 @@ const Practice = () => {
 
       // Already shown for this problem?
       if (ssGet(ssPopupKey(lastId))) {
-        console.log(`[FOCUS] Popup already shown for ${lastId} — skipped`)
         return
       }
 
@@ -339,9 +333,6 @@ const Practice = () => {
 
         // If solved on LeetCode, mark as complete
         if (isSolved) {
-          console.log(
-            `[FOCUS] ✅ Detected accepted solution for: ${problem.title} — marking complete`
-          )
           const snap = await getDoc(doc(db, 'users', user.uid))
           const data = snap.exists() ? snap.data() : {}
           const favObj = {}
@@ -381,7 +372,6 @@ const Practice = () => {
         }
 
         // Not solved yet — show popup
-        console.log(`[FOCUS] Showing "please solve" for: ${problem.title}`)
         ssSet(ssPopupKey(lastId), 'true') // Mark shown (once per problem per session)
 
         showPopup(
@@ -461,7 +451,6 @@ const Practice = () => {
         currentProblemRef.current = p
         ssSet(SS_LAST_CLICKED, problemId)
         ssRemove(ssPopupKey(problemId))
-        const t0 = performance.now()
         showPopup(
           'warning',
           'Problem Not Yet Solved',
@@ -470,15 +459,11 @@ const Practice = () => {
           8000
         )
         ssSet(ssPopupKey(problemId), 'true')
-        console.log(
-          `✅ Popup triggered for "${p.title}" in ${(performance.now() - t0).toFixed(2)}ms`
-        )
       },
 
       reset: problemId => {
         if (problemId) {
           ssRemove(ssPopupKey(problemId))
-          console.log(`🔄 Reset popup state for: ${problemId}`)
         } else {
           for (let i = sessionStorage.length - 1; i >= 0; i--) {
             const k = sessionStorage.key(i)
@@ -488,7 +473,6 @@ const Practice = () => {
           currentProblemRef.current = null
           clearAllPopupState()
           popupStats.current = { shown: 0, perProblem: {} }
-          console.log('🔄 Reset ALL popup state')
         }
       },
 
@@ -509,12 +493,10 @@ const Practice = () => {
           popupOpen: popup.isOpen,
           popupContent: popup.isOpen ? { type: popup.type, title: popup.title } : null,
         }
-        console.table(result)
         return result
       },
 
       simulateReturn: () => {
-        console.log('🔁 Simulating return from LeetCode...')
         isInitialLoad.current = false
         setTimeout(() => window.dispatchEvent(new Event('focus')), 100)
       },
@@ -528,20 +510,17 @@ const Practice = () => {
           console.error('❌ Problem IDs not found')
           return
         }
-        console.log(`🧪 Clicking "${pA.title}"...`)
         currentProblemRef.current = pA
         ssSet(SS_LAST_CLICKED, pA.id)
         ssRemove(ssPopupKey(pA.id))
         showPopup('warning', 'Problem Not Yet Solved', `Popup for ${pA.title}`, pA.title, 8000)
         ssSet(ssPopupKey(pA.id), 'true')
         setTimeout(() => {
-          console.log(`🧪 Switching to "${pB.title}"...`)
           clearAllPopupState()
           currentProblemRef.current = pB
           ssRemove(ssPopupKey(pA.id))
           ssSet(SS_LAST_CLICKED, pB.id)
           ssRemove(ssPopupKey(pB.id))
-          console.log(`✅ Switched: popup for "${pA.title}" cleared. Current: "${pB.title}"`)
           window.POPUP_TESTER.stats()
         }, 2000)
       },
@@ -550,7 +529,6 @@ const Practice = () => {
         const list = allProblems
           .slice(0, count)
           .map(p => ({ id: p.id, title: p.title, difficulty: p.difficulty }))
-        console.table(list)
         return list
       },
 
@@ -560,20 +538,9 @@ const Practice = () => {
           console.error(`❌ Problem "${problemId}" not found`)
           return
         }
-        console.log(`🔍 Verifying "${p.title}"...`)
         await verifyProblem(p)
       },
     }
-
-    console.log('✅ POPUP_TESTER ready. Commands:')
-    console.log('   POPUP_TESTER.trigger(problemId)')
-    console.log('   POPUP_TESTER.reset(problemId?)')
-    console.log('   POPUP_TESTER.stats()')
-    console.log('   POPUP_TESTER.simulateReturn()')
-    console.log('   POPUP_TESTER.close()')
-    console.log('   POPUP_TESTER.testSwitch(idA, idB)')
-    console.log('   POPUP_TESTER.listProblems(20)')
-    console.log('   POPUP_TESTER.verify(problemId)')
   }, [showPopup, closePopup, clearAllPopupState, verifyProblem, favorites])
 
   // ─── Cleanup on unmount ─────────────────────────────────────

@@ -37,11 +37,6 @@ const WriteBlog = () => {
     }
 
     // Debug: log user info
-    console.log('📝 WriteBlog - Current user:', {
-      uid: currentUser.uid,
-      email: currentUser.email,
-      isPremium: currentUser.isPremium,
-    })
 
     // For now, allow any authenticated user to write blogs
     // In production, you can add subscription checks here
@@ -98,11 +93,6 @@ const WriteBlog = () => {
 
     try {
       // Debug log
-      console.log('📝 Attempting to submit blog with:', {
-        userId: currentUser?.uid,
-        email: currentUser?.email,
-        userObject: currentUser,
-      })
 
       // Check if user has uid
       if (!currentUser?.uid) {
@@ -111,8 +101,6 @@ const WriteBlog = () => {
 
       // Submit to Firebase
       const result = await submitBlog(formData, currentUser.uid, currentUser.email)
-
-      console.log('📝 Blog submission result:', result)
 
       if (result.success) {
         trackEvent('blog_post_submitted', {

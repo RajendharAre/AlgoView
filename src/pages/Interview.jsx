@@ -111,15 +111,6 @@ const Interview = () => {
     setError('')
 
     try {
-      console.log('🎯 Sending interview request with data:', {
-        userId: currentUser.uid,
-        userName: currentUser.displayName || 'User',
-        userEmail: currentUser.email,
-        topic: formData.topic,
-        difficulty: formData.difficulty,
-        duration: formData.duration,
-      })
-
       // Send interview request to server
       const response = await fetch(apiUrl('/api/interview/request'), {
         method: 'POST',
@@ -136,8 +127,6 @@ const Interview = () => {
         }),
       })
 
-      console.log('📊 Response status:', response.status, response.statusText)
-
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
         console.error('❌ Response error:', errorData)
@@ -145,7 +134,6 @@ const Interview = () => {
       }
 
       const data = await response.json()
-      console.log('✅ Interview request successful:', data)
 
       setSessionId(data.sessionId)
       setMeetLink(data.meetLink)
@@ -595,7 +583,6 @@ const Interview = () => {
         <textarea
           value={reviewData.feedback}
           onChange={e => {
-            console.log('📝 Feedback update:', e.target.value)
             setReviewData({ ...reviewData, feedback: e.target.value })
           }}
           placeholder="Tell us about your interview experience, strengths shown, areas to improve, etc."
@@ -685,9 +672,6 @@ const Interview = () => {
         feedback: reviewData.feedback,
       }
 
-      console.log('📝 Submitting review for session:', sessionId)
-      console.log('📤 Request payload:', requestPayload)
-
       const response = await fetch(apiUrl(`/api/interview/${sessionId}/review`), {
         method: 'POST',
         headers: {
@@ -697,18 +681,12 @@ const Interview = () => {
         body: JSON.stringify(requestPayload),
       })
 
-      console.log('📊 Response status:', response.status, response.statusText)
-
       const data = await response.json()
-      console.log('📥 Response data:', data)
 
       if (!response.ok) {
         console.error('❌ Server error:', data)
         throw new Error(data.message || `Server error: ${response.status}`)
       }
-
-      console.log('✅ Review submitted successfully to Firebase!')
-      console.log('✅ Review ID:', data.reviewId)
 
       // Show success message and reset
       alert(

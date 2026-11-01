@@ -178,8 +178,6 @@ export const getBlogBySlug = async slug => {
 // Submit new blog
 export const submitBlog = async (blogData, userId, userEmail) => {
   try {
-    console.log('🔥 Firebase submitBlog called with:', { userId, userEmail })
-
     const slug = generateSlug(blogData.title)
 
     // Check if slug already exists
@@ -206,12 +204,9 @@ export const submitBlog = async (blogData, userId, userEmail) => {
       readTime: blogData.readTime || calculateReadTime(blogData.content),
     }
 
-    console.log('🔥 Saving blog with data:', newBlog)
-
     const docRef = await addDoc(blogsCollection, newBlog)
 
     // Track event for analytics
-    console.log(`📝 Blog submitted: ${slug} by ${userEmail}`)
 
     return { success: true, id: docRef.id, slug: slug }
   } catch (error) {

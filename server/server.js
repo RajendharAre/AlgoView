@@ -16,12 +16,9 @@ const PORT = process.env.PORT || 5000
 app.use(cors())
 app.use(express.json())
 
-// Request logging middleware
+// Request logging middleware (never log bodies: they can carry reset codes)
 app.use((req, res, next) => {
-  console.log(`📨 [${new Date().toISOString()}] ${req.method} ${req.path}`)
-  if (req.body && Object.keys(req.body).length > 0) {
-    console.log('   Body:', req.body)
-  }
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`)
   next()
 })
 

@@ -32,7 +32,6 @@ const Blog = () => {
     // Set up real-time listener for published blogs
     const unsubscribe = getPublishedBlogsListener(
       blogs => {
-        console.log('✅ Blogs loaded:', blogs.length, 'blogs')
         setAllBlogs(blogs)
         setLoading(false)
         setError(null)

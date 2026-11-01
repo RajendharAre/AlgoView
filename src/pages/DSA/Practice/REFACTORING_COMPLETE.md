@@ -137,8 +137,7 @@ src/pages/DSA/Practice/
 
 ## 📝 Notes
 
-- The old Practice.jsx is backed up as Practice.old.jsx
-- PracticeRefactored.jsx is the source template (used for reference)
+- The retired Practice.jsx backup and the unused PracticeRefactored.jsx copy have been removed
 - Problem titles are currently sample data - can be updated with real titles
 - Acceptance rates are fixed (30-70%) - can be randomized or made realistic
 - All problem data structure is ready for Firebase migration

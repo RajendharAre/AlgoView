@@ -24,9 +24,7 @@ const SelectionSortVisualization = () => {
         customColors={selectionSortColors}
         allowUserInput={true}
         complexityInfo={selectionSortInfo.complexity}
-        onComplete={results => {
-          console.log('Selection Sort completed:', results)
-        }}
+        onComplete={() => {}}
       />
     </div>
   )

@@ -47,7 +47,6 @@ const DSADiscussionDetail = () => {
   const handleReply = e => {
     e.preventDefault()
     // Handle reply submission
-    console.log('Reply submitted:', reply)
     setReply('')
   }
 

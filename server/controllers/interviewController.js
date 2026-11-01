@@ -29,8 +29,6 @@ const generateMeetLink = () => {
  */
 exports.requestInterview = async (req, res) => {
   try {
-    console.log('📨 Received interview request:', req.body)
-
     const { userId, userName, userEmail, topic, difficulty, duration } = req.body
 
     // Validate required fields
@@ -142,7 +140,7 @@ exports.requestInterview = async (req, res) => {
         subject: 'Interview Request Confirmed - AlgoView',
         html: userEmailContent,
       })
-      console.log(`✅ Confirmation email sent to user ${userEmail}`)
+      console.log(`✅ Confirmation email sent for session ${sessionId}`)
     } catch (emailError) {
       console.warn(`⚠️ Failed to send confirmation email to user: ${emailError.message}`)
       // Don't fail the interview request if email fails - continue anyway
@@ -233,7 +231,7 @@ exports.acceptInterview = async (req, res) => {
         subject: 'Your Interview Has Been Accepted - AlgoView',
         html: userEmailContent,
       })
-      console.log(`✅ Interview acceptance email sent to ${session.userEmail}`)
+      console.log(`✅ Interview acceptance email sent for session ${session.sessionId}`)
     } catch (emailError) {
       console.warn(`⚠️ Failed to send acceptance email: ${emailError.message}`)
       // Continue anyway - interview is already accepted in the database

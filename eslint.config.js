@@ -8,15 +8,7 @@ import pluginPrettier from 'eslint-plugin-prettier'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores([
-    'dist',
-    'coverage',
-    'node_modules',
-    '**/node_modules',
-    'src/pages/DSA/Practice/Practice.old.jsx',
-    // Manual browser-console script, not part of the automated suite.
-    'tests/practice-page-tests.js',
-  ]),
+  globalIgnores(['dist', 'coverage', 'node_modules', '**/node_modules']),
   {
     files: ['**/*.{js,jsx,mjs,cjs}'],
     extends: [js.configs.recommended, prettier],
@@ -56,6 +48,9 @@ export default defineConfig([
     files: ['src/**/*.{js,jsx}'],
     ignores: ['src/**/*.test.{js,jsx}'],
     extends: [reactHooks.configs['recommended-latest'], reactRefresh.configs.vite],
+    rules: {
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+    },
   },
   {
     // Context and router modules intentionally export non-component values.
@@ -75,11 +70,8 @@ export default defineConfig([
       'server/**/*.{js,mjs}',
       'scripts/**/*.{js,mjs}',
       'functions/**/*.{js,mjs}',
-      // Node-side helpers that live under src.
+      // Node-side dev proxy that lives under src.
       'src/setupProxy.js',
-      'src/pages/AI/utils/test-responses.js',
-      'src/pages/AI/verify-responses.mjs',
-      'verify-thumbnails.js',
       'vite.config.js',
       'vitest.config.js',
       'postcss.config.js',
@@ -87,6 +79,10 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.node,
+    },
+    rules: {
+      // CLI helpers report their results through stdout.
+      'no-console': 'off',
     },
   },
 ])

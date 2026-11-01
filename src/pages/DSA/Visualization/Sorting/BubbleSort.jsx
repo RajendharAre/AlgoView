@@ -24,9 +24,7 @@ const BubbleSortVisualization = () => {
         customColors={bubbleSortColors}
         allowUserInput={true}
         complexityInfo={bubbleSortInfo.complexity}
-        onComplete={results => {
-          console.log('Bubble Sort completed:', results)
-        }}
+        onComplete={() => {}}
       />
     </div>
   )
