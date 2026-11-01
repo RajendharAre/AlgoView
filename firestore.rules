@@ -1,76 +1,101 @@
 rules_version = '2';
-// Updated with chat functionality rules
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Admin is a custom claim granted with the Admin SDK
+    // (see scripts/grant-admin.js). Never trust a client-set field for this.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
     match /ideas/{ideaId} {
+      function isIdeaContentEdit() {
+        return request.auth.uid == resource.data.authorId
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['title', 'description', 'tags', 'references', 'updatedAt']);
+      }
+
+      function isLikeToggle() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        let likeDoc = /databases/$(database)/documents/ideas/$(ideaId)/likes/$(request.auth.uid);
+        return changed.hasOnly(['likeCount'])
+          && request.resource.data.likeCount is int
+          && (
+            (request.resource.data.likeCount == resource.data.likeCount + 1 && exists(likeDoc))
+            || (request.resource.data.likeCount == resource.data.likeCount - 1 && !exists(likeDoc))
+          );
+      }
+
+      function isCommentAdded() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount'])
+          && request.resource.data.commentCount is int
+          && request.resource.data.commentCount == resource.data.commentCount + 1;
+      }
+
       allow read: if true;
 
-      // Anyone logged in can create
-      allow create: if request.auth != null;
+      // The author is derived from the session, not from the request body.
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.likeCount == 0
+        && request.resource.data.commentCount == 0;
 
-      // Allow updates ONLY if:
-      // Either the author edits content
-      // OR a user is updating only likeCount/commentCount
-      allow update: if request.auth != null &&
-        (
-          request.auth.uid == resource.data.authorId || 
-          (
-            request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount', 'commentCount'])
-          )
-        );
+      // Content edits belong to the author. Counters can only move by one
+      // step and only when the matching like document agrees with the change.
+      allow update: if isSignedIn() && (
+        isIdeaContentEdit() ||
+        isLikeToggle() ||
+        isCommentAdded()
+      );
 
-      allow delete: if request.auth != null && request.auth.uid == resource.data.authorId;
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.authorId;
 
-      // Likes
       match /likes/{userId} {
-        allow read: if request.auth != null;
-        allow write: if request.auth != null && request.auth.uid == userId;
+        allow read: if isSignedIn();
+        allow create, delete: if isSignedIn() && request.auth.uid == userId;
+        allow update: if false;
       }
 
-      // Comments
       match /comments/{commentId} {
         allow read: if true;
-        allow create: if request.auth != null;
-        allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+        allow create: if isSignedIn()
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0;
+        allow update: if isSignedIn()
+          && request.auth.uid == resource.data.userId
+          && request.resource.data.userId == resource.data.userId;
+        allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
       }
     }
-    
+
     // Users collection - allow users to read/write their own data
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-      
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+
       // Chats subcollection - each user can only access their own chats
       match /chats/{chatId} {
-        // User can only read/write their own chats
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-        
-        // Messages subcollection - each user can only access messages in their own chats
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
+
         match /messages/{messageId} {
-          // User can only read/write messages in their own chats
-          allow read, write: if request.auth != null && request.auth.uid == userId;
+          allow read, write: if isSignedIn() && request.auth.uid == userId;
         }
       }
 
       // Notifications subcollection - user-specific notifications
       // Types: welcome, completion, user-specific messages
-      // Each user can only manage their own notifications
       match /notifications/{notificationId} {
-        // Users can read their own notifications
-        allow read: if request.auth != null && request.auth.uid == userId;
-        
-        // Users can update their own notifications (to change status: deleted/read/unread)
-        allow update: if request.auth != null && request.auth.uid == userId;
-        
-        // Admin can create notifications for users (via migration or cloud functions)
-        allow create: if request.auth != null && 
-                     request.auth.email == 'arerajendhar33@gmail.com';
-        
-        // Users can delete their own notifications
-        allow delete: if request.auth != null && request.auth.uid == userId;
+        allow read, update, delete: if isSignedIn() && request.auth.uid == userId;
+
+        // Admins and Cloud Functions (Admin SDK bypasses these rules)
+        allow create: if isAdmin();
       }
     }
-    
+
     // pendingVerifications collection - used during email verification signup flow
     // Managed exclusively by Cloud Functions (Admin SDK bypasses these rules).
     // Clients never read/write these records; the code is verified server-side.
@@ -87,144 +112,177 @@ service cloud.firestore {
     // Tutorial ratings — real-time ratings and feedback
     match /tutorialRatings/{tutorialId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isSignedIn();
 
       match /userRatings/{userId} {
         allow read: if true;
-        allow write: if request.auth != null && request.auth.uid == userId;
+        allow write: if isSignedIn() && request.auth.uid == userId;
       }
 
       match /feedbacks/{feedbackId} {
         allow read: if true;
-        allow create: if request.auth != null;
-        allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+        allow create: if isSignedIn()
+          && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if isSignedIn()
+          && request.auth.uid == resource.data.userId;
       }
     }
 
     // Discussions collection
     match /discussions/{discussionId} {
       allow read: if true;
-      
-      // Anyone logged in can create a discussion
-      allow create: if request.auth != null;
-      
-      // Allow updates only by the author
-      allow update: if request.auth != null && 
-                   request.auth.uid == resource.data.authorId;
-      
-      // Allow deletion only by the author
-      allow delete: if request.auth != null && 
-                   request.auth.uid == resource.data.authorId;
-      
-      // Discussion replies/subcollections
+
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && request.auth.uid == resource.data.authorId
+        && request.resource.data.authorId == resource.data.authorId;
+
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.authorId;
+
       match /replies/{replyId} {
         allow read: if true;
-        allow create: if request.auth != null;
-        allow update, delete: if request.auth != null && 
-                               request.auth.uid == resource.data.authorId;
+        allow create: if isSignedIn()
+          && request.resource.data.authorId == request.auth.uid;
+        allow update, delete: if isSignedIn()
+          && request.auth.uid == resource.data.authorId;
       }
     }
-    
+
     // Tutorial stats — real-time view counts per tutorial
+    // Written by anonymous visitors, so the rules allow exactly a +1 step
+    // and nothing else: counts can be incremented but never set, reset or
+    // deleted in a single write.
     match /tutorialStats/{tutorialId} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['viewCount']);
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount']);
+      allow create: if request.resource.data.keys().hasOnly(['viewCount'])
+        && request.resource.data.viewCount == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount'])
+        && request.resource.data.viewCount is int
+        && request.resource.data.viewCount == resource.data.viewCount + 1;
       allow delete: if false;
     }
 
     // Tutorial feedbacks — real-time feedback per tutorial (same pattern as ideas/comments)
     match /tutorialFeedbacks/{tutorialId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isSignedIn();
 
       match /items/{feedbackId} {
         allow read: if true;
-        allow create: if request.auth != null;
-        allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+        allow create: if isSignedIn()
+          && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if isSignedIn()
+          && request.auth.uid == resource.data.userId;
       }
     }
 
     // Platform experiences - testimonials submitted by students/teachers
     match /platformExperiences/{experienceId} {
       allow read: if true;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      // Approval happens server-side; authors must not flip their own status.
+      allow update: if false;
+      allow delete: if isSignedIn()
+        && request.auth.uid == resource.data.userId;
     }
 
     // Blogs collection - published blog posts
     match /blogs/{blogId} {
-      // Anyone can read published blogs
-      allow read: if resource.data.status == 'published' || request.auth != null;
-      
-      // Authenticated users can create blog posts
-      allow create: if request.auth != null &&
-                   request.resource.data.keys().hasAll(['title', 'excerpt', 'content', 'category']);
-      
-      // Only author can update their own blog
-      allow update: if request.auth != null && 
-                   request.auth.uid == resource.data.authorId;
-      
-      // Only author can delete their own blog
-      allow delete: if request.auth != null && 
-                   request.auth.uid == resource.data.authorId;
+      // Authors edit content only; status, author and counters stay under
+      // admin / server control.
+      function isAuthorBlogEdit() {
+        return request.auth.uid == resource.data.authorId
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly([
+                 'title', 'slug', 'excerpt', 'content', 'category', 'tags',
+                 'keywords', 'relatedVisualizer', 'readTime', 'updatedAt'
+               ]);
+      }
+
+      // Any visitor can count a view on a published post, one at a time.
+      function isBlogViewIncrement() {
+        return resource.data.status == 'published'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+          && request.resource.data.views is int
+          && request.resource.data.views == resource.data.views + 1;
+      }
+
+      // Public visitors see published posts only. Signed-in authors and
+      // admins can also see drafts and posts awaiting approval.
+      allow read: if resource.data.status == 'published'
+        || (isSignedIn() && (request.auth.uid == resource.data.authorId || isAdmin()));
+
+      // Authors cannot self-publish or seed fake counters at creation time.
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status in ['pending-approval', 'draft']
+        && request.resource.data.views == 0
+        && request.resource.data.keys().hasAll(['title', 'excerpt', 'content', 'category', 'authorId']);
+
+      // View counts are anonymous; content/status changes require the author
+      // or an admin.
+      allow update: if isBlogViewIncrement()
+        || (isSignedIn() && (isAdmin() || isAuthorBlogEdit()));
+
+      allow delete: if isSignedIn()
+        && (request.auth.uid == resource.data.authorId || isAdmin());
     }
 
     // Pending blogs collection - awaiting admin approval
     match /pending_blogs/{blogId} {
-      // Authenticated users can read their own pending blogs
-      allow read: if request.auth != null && 
-                 request.auth.uid == resource.data.authorId;
-      
-      // Authenticated users can create pending blog submissions
-      allow create: if request.auth != null &&
-                   request.resource.data.authorId == request.auth.uid &&
-                   request.resource.data.keys().hasAll(['title', 'excerpt', 'content', 'authorId', 'authorEmail']);
-      
-      // Only author can update their pending blog before approval
-      allow update: if request.auth != null && 
-                   request.auth.uid == resource.data.authorId &&
-                   resource.data.status == 'pending';
-      
-      // Only author can delete their pending blog
-      allow delete: if request.auth != null && 
-                   request.auth.uid == resource.data.authorId;
+      // Authors see their own submissions; admins see all of them.
+      allow read: if isSignedIn()
+        && (request.auth.uid == resource.data.authorId || isAdmin());
+
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.keys().hasAll(['title', 'excerpt', 'content', 'authorId', 'authorEmail']);
+
+      allow update: if isSignedIn()
+        && request.auth.uid == resource.data.authorId
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'pending';
+
+      allow delete: if isSignedIn()
+        && (request.auth.uid == resource.data.authorId || isAdmin());
     }
 
     // GLOBAL NOTIFICATIONS COLLECTION
     // These are for all users: maintenance, announcements, system-wide messages
     match /notifications/{notificationId} {
-      // Authenticated users can read active global notifications
-      allow read: if request.auth != null && resource.data.active == true;
-      
-      // Only admin can create/update/delete global notifications
-      allow create, update, delete: if request.auth != null && 
-                                       request.auth.email == 'arerajendhar33@gmail.com';
+      allow read: if isSignedIn() && resource.data.active == true;
+
+      allow create, update, delete: if isAdmin();
     }
 
     // INTERVIEW REVIEWS COLLECTION
-    // Users can submit reviews and ratings for their interviews
-    // Backend server stores reviews from interviews
+    // Written by the backend with the Admin SDK after it verifies the caller's
+    // Firebase ID token, so the client-side path requires the same identity.
     match /interviewReviews/{reviewId} {
-      // Public can read all reviews (to show ratings/testimonials)
       allow read: if true;
 
-      // Creates must carry the full review shape (sessionId + 1..5 rating +
-      // userId + createdAt). The backend writes via the Firestore REST API
-      // with an API key (unauthenticated), so enforce shape instead of auth.
-      allow create: if request.resource.data.keys().hasAll(['sessionId', 'userId', 'rating', 'feedback', 'createdAt'])
-        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasAll(['sessionId', 'userId', 'rating', 'feedback', 'createdAt'])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
         && request.resource.data.feedback is string
-        && request.resource.data.sessionId is string
-        && request.resource.data.userId is string;
+        && request.resource.data.feedback.size() <= 2000
+        && request.resource.data.sessionId is string;
 
-      // Users can update only their own reviews
-      allow update: if request.auth != null && 
-                   request.auth.uid == resource.data.userId;
-      
-      // Users can delete only their own reviews
-      allow delete: if request.auth != null && 
-                   request.auth.uid == resource.data.userId;
+      allow update: if isSignedIn()
+        && request.auth.uid == resource.data.userId
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
+
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
     }
 
     // Catch-all: deny access to any unspecified paths

@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { Calendar, Clock, Zap, CheckCircle, Loader, AlertCircle } from 'lucide-react'
 import { APP_COLORS, APP_SHADOWS } from '../constants/sitePalette'
 import { apiUrl } from '../lib/api'
+import { auth } from '../lib/firebase'
 
 const COLORS = APP_COLORS
 const SHADOWS = APP_SHADOWS
@@ -672,8 +673,12 @@ const Interview = () => {
       setReviewSubmitting(true)
       setError('')
 
+      const token = await auth.currentUser?.getIdToken()
+      if (!token) {
+        throw new Error('Please sign in again to submit your review.')
+      }
+
       const requestPayload = {
-        userId: currentUser.uid,
         rating: reviewData.rating,
         feedback: reviewData.feedback,
       }
@@ -685,6 +690,7 @@ const Interview = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(requestPayload),
       })

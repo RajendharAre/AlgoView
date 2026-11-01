@@ -1,5 +1,6 @@
 const express = require('express')
 const router = express.Router()
+const { requireAuth } = require('../middleware/auth')
 const {
   requestInterview,
   acceptInterview,
@@ -33,7 +34,7 @@ router.get('/admin/sessions', getAllSessions)
  * Submit review and rating for an interview
  * ⚠️ IMPORTANT: This MUST come BEFORE GET /:sessionId route!
  */
-router.post('/:sessionId/review', submitReview)
+router.post('/:sessionId/review', requireAuth, submitReview)
 
 /**
  * POST /api/interview/:sessionId/complete

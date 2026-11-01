@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer')
+const { admin, db } = require('../config/firebaseAdmin')
 
 // Configure your email service using SMTP from environment variables
 const transporter = nodemailer.createTransport({
@@ -365,126 +366,68 @@ exports.getAllSessions = async (req, res) => {
 exports.submitReview = async (req, res) => {
   try {
     const { sessionId } = req.params
-    const { userId, rating, feedback } = req.body
+    const { rating, feedback } = req.body
+    // Identity comes from the verified ID token, never from the request body.
+    const userId = req.user.uid
 
-    console.log(`📝 Submitting review for session ${sessionId}:`, {
-      userId,
-      rating,
-      feedback: feedback ? feedback.substring(0, 50) + '...' : 'No feedback',
-    })
-
-    // Validate inputs
-    if (!sessionId || !userId || !rating) {
-      console.warn('❌ Review validation failed - missing fields')
+    if (!sessionId || !rating) {
       return res.status(400).json({
         success: false,
-        message: 'Missing required fields: sessionId, userId, rating',
+        message: 'Missing required fields: sessionId, rating',
       })
     }
 
-    // Validate rating is between 1-5
-    if (rating < 1 || rating > 5) {
-      console.warn('❌ Rating out of range:', rating)
+    const parsedRating = Number(rating)
+    if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
       return res.status(400).json({
         success: false,
-        message: 'Rating must be between 1 and 5',
+        message: 'Rating must be an integer between 1 and 5',
       })
     }
 
-    // Save to in-memory storage first
+    const feedbackText = typeof feedback === 'string' ? feedback.trim().slice(0, 2000) : ''
+    const now = new Date().toISOString()
+
     const reviewData = {
       sessionId,
       userId,
-      rating: parseInt(rating),
-      feedback: feedback || '',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      rating: parsedRating,
+      feedback: feedbackText,
+      createdAt: now,
+      updatedAt: now,
     }
 
-    // Generate a unique review ID for in-memory storage
-    const reviewId = `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+    const reviewId = `review_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
 
-    // Store in memory
     if (activeInterviews.has(sessionId)) {
       const session = activeInterviews.get(sessionId)
-      session.rating = parseInt(rating)
-      session.feedback = feedback || ''
+      session.rating = parsedRating
+      session.feedback = feedbackText
       session.reviewSubmitted = true
       session.reviewId = reviewId
     }
 
-    console.log(`✅ Review stored in memory with ID: ${reviewId}`)
-
-    // Try to also save to Firestore via REST API
     try {
-      const projectId = process.env.FIREBASE_PROJECT_ID || 'algorithm-visualizer-b963c'
-      const apiKey = process.env.FIREBASE_API_KEY
-
-      if (!apiKey) {
-        throw new Error('FIREBASE_API_KEY not set in environment')
-      }
-
-      // Firestore REST API URL with authentication
-      const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/interviewReviews?key=${apiKey}`
-
-      // Convert to Firestore document format
-      const firestoreDoc = {
-        fields: {
-          sessionId: { stringValue: sessionId },
-          userId: { stringValue: userId },
-          rating: { integerValue: parseInt(rating) },
-          feedback: { stringValue: feedback || '' },
-          createdAt: { timestampValue: new Date().toISOString() },
-          updatedAt: { timestampValue: new Date().toISOString() },
-        },
-      }
-
-      console.log('🔥 Attempting to save to Firestore REST API...')
-      console.log('   Collection: interviewReviews')
-      console.log('   Project:', projectId)
-      console.log('   Using API Key authentication')
-
-      const response = await fetch(firestoreUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(firestoreDoc),
+      const docRef = await db.collection('interviewReviews').add({
+        sessionId,
+        userId,
+        rating: parsedRating,
+        feedback: feedbackText,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       })
 
-      if (response.status === 200 || response.status === 201) {
-        const data = await response.json()
-        const firebaseDocId = data.name?.split('/').pop() || reviewId
-        console.log(`✅✅✅ SUCCESS! Review saved to Firebase with ID: ${firebaseDocId}`)
-        console.log(`✅ View in Firestore: https://console.firebase.google.com/firestore/data/interviewReviews`)
-
-        return res.status(200).json({
-          success: true,
-          message: 'Review submitted successfully to Firebase',
-          reviewId: firebaseDocId,
-          data: reviewData,
-        })
-      } else {
-        const errorData = await response.text()
-        console.warn(`⚠️ Firestore API warning: ${response.status}`)
-        console.warn('Response:', errorData)
-        
-        // Still return success since we have in-memory backup
-        return res.status(200).json({
-          success: true,
-          message: 'Review recorded (Firestore sync pending)',
-          reviewId,
-          data: reviewData,
-        })
-      }
-    } catch (firestoreError) {
-      console.warn(`⚠️ Firestore sync warning: ${firestoreError.message}`)
-      // Still return success since we have in-memory backup
       return res.status(200).json({
         success: true,
-        message: 'Review recorded (Firestore sync pending)',
-        reviewId,
+        message: 'Review submitted successfully',
+        reviewId: docRef.id,
         data: reviewData,
+      })
+    } catch (firestoreError) {
+      console.error('❌ Failed to persist review:', firestoreError.message)
+      return res.status(502).json({
+        success: false,
+        message: 'Review could not be saved right now. Please try again in a moment.',
       })
     }
   } catch (error) {
