@@ -195,24 +195,15 @@ function RatingSection({ tutorialId, defaultRating, defaultRatingCount }) {
         // Atomic transaction — prevents race conditions between users
         await runTransaction(db, async transaction => {
           const ratingSnap = await transaction.get(ratingDocRef)
-          let newTotal, newSum
+          const userSnap = await transaction.get(userRatingRef)
+          const previous = userSnap.exists() ? userSnap.data().rating : null
+          const totals = ratingSnap.exists()
+            ? ratingSnap.data()
+            : { sumRatings: defaultRating * defaultRatingCount, totalRatings: defaultRatingCount }
 
-          if (ratingSnap.exists()) {
-            const data = ratingSnap.data()
-            if (hasRated) {
-              const oldUserSnap = await transaction.get(userRatingRef)
-              const oldRating = oldUserSnap.exists() ? oldUserSnap.data().rating : 0
-              newSum = (data.sumRatings || 0) - oldRating + stars
-              newTotal = data.totalRatings || 1
-            } else {
-              newSum = (data.sumRatings || 0) + stars
-              newTotal = (data.totalRatings || 0) + 1
-            }
-          } else {
-            newSum = defaultRating * defaultRatingCount + stars
-            newTotal = defaultRatingCount + 1
-          }
-
+          // firestore.rules recomputes these two values and rejects anything else.
+          const newSum = (totals.sumRatings || 0) - (previous || 0) + stars
+          const newTotal = (totals.totalRatings || 0) + (previous === null ? 1 : 0)
           const newAvg = Math.round((newSum / newTotal) * 10) / 10
           transaction.set(
             ratingDocRef,
@@ -232,7 +223,7 @@ function RatingSection({ tutorialId, defaultRating, defaultRatingCount }) {
       }
       setSubmitting(false)
     },
-    [currentUser, tutorialId, hasRated, submitting, defaultRating, defaultRatingCount]
+    [currentUser, tutorialId, submitting, defaultRating, defaultRatingCount]
   )
 
   return (

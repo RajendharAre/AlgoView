@@ -8,6 +8,8 @@ export default defineConfig({
     setupFiles: './tests/setup.js',
     globals: true,
     include: ['src/**/*.test.{js,jsx}', 'tests/**/*.test.{js,jsx}'],
+    // Needs the Firestore emulator; run it with `npm run test:rules`.
+    exclude: ['node_modules/**', 'tests/rules/**'],
     env: {
       VITE_FIREBASE_API_KEY: 'test-api-key',
       VITE_FIREBASE_AUTH_DOMAIN: 'test.firebaseapp.com',

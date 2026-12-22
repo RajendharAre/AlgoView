@@ -111,12 +111,55 @@ service cloud.firestore {
 
     // Tutorial ratings — real-time ratings and feedback
     match /tutorialRatings/{tutorialId} {
+      // The totals may only move together with the caller's own rating
+      // document, and by exactly the amount that rating changed.
+      function userRatingPath() {
+        return /databases/$(database)/documents/tutorialRatings/$(tutorialId)/userRatings/$(request.auth.uid);
+      }
+
+      function newRating() {
+        return getAfter(userRatingPath()).data.rating;
+      }
+
+      function isValidRatingSummary() {
+        return request.resource.data.keys().hasOnly(['averageRating', 'totalRatings', 'sumRatings'])
+          && request.resource.data.totalRatings is int
+          && request.resource.data.totalRatings >= 1
+          && request.resource.data.sumRatings is number
+          && request.resource.data.averageRating is number
+          && request.resource.data.averageRating >= 1
+          && request.resource.data.averageRating <= 5;
+      }
+
+      function isRatingAdded() {
+        return !exists(userRatingPath())
+          && request.resource.data.totalRatings == resource.data.get('totalRatings', 0) + 1
+          && request.resource.data.sumRatings == resource.data.get('sumRatings', 0) + newRating();
+      }
+
+      function isRatingChanged() {
+        return exists(userRatingPath())
+          && request.resource.data.totalRatings == resource.data.get('totalRatings', 0)
+          && request.resource.data.sumRatings
+            == resource.data.get('sumRatings', 0) - get(userRatingPath()).data.rating + newRating();
+      }
+
       allow read: if true;
-      allow write: if isSignedIn();
+      allow create: if isSignedIn() && isValidRatingSummary() && existsAfter(userRatingPath());
+      allow update: if isSignedIn()
+        && isValidRatingSummary()
+        && existsAfter(userRatingPath())
+        && (isRatingAdded() || isRatingChanged());
+      allow delete: if false;
 
       match /userRatings/{userId} {
         allow read: if true;
-        allow write: if isSignedIn() && request.auth.uid == userId;
+        allow create, update: if isSignedIn()
+          && request.auth.uid == userId
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5;
+        allow delete: if false;
       }
 
       match /feedbacks/{feedbackId} {
@@ -135,16 +178,32 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && request.resource.data.authorId == request.auth.uid;
 
+      // Anyone signed in may move the reply counter by one, but only in the
+      // same write that creates the reply named in `lastReplyId`.
+      function isReplyAdded() {
+        let replyPath = /databases/$(database)/documents/discussions/$(discussionId)/replies/$(request.resource.data.lastReplyId);
+        return request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['replies', 'lastReplyId', 'lastActivity'])
+          && request.resource.data.replies == resource.data.get('replies', 0) + 1
+          && request.resource.data.lastActivity == request.time
+          && !exists(replyPath)
+          && getAfter(replyPath).data.authorId == request.auth.uid;
+      }
+
       allow update: if isSignedIn()
-        && request.auth.uid == resource.data.authorId
-        && request.resource.data.authorId == resource.data.authorId;
+        && ((request.auth.uid == resource.data.authorId
+            && request.resource.data.authorId == resource.data.authorId)
+          || isReplyAdded());
 
       allow delete: if isSignedIn() && request.auth.uid == resource.data.authorId;
 
       match /replies/{replyId} {
         allow read: if true;
         allow create: if isSignedIn()
-          && request.resource.data.authorId == request.auth.uid;
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 5000;
         allow update, delete: if isSignedIn()
           && request.auth.uid == resource.data.authorId;
       }
@@ -166,8 +225,9 @@ service cloud.firestore {
 
     // Tutorial feedbacks — real-time feedback per tutorial (same pattern as ideas/comments)
     match /tutorialFeedbacks/{tutorialId} {
+      // Only the items below are used; the parent document never exists.
       allow read: if true;
-      allow write: if isSignedIn();
+      allow write: if false;
 
       match /items/{feedbackId} {
         allow read: if true;
