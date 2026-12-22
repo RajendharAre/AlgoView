@@ -1,5 +1,4 @@
 import React from 'react'
-import { useParams } from 'react-router-dom'
 import SortingVisualization from '../../../../components/Visualisation/SortingVisualization'
 import { insertionSort, insertionSortInfo } from '../../../../algorithms/Sorting/insertionSort'
 
@@ -8,8 +7,6 @@ import { insertionSort, insertionSortInfo } from '../../../../algorithms/Sorting
  * Dedicated page for insertion sort algorithm visualization
  */
 const InsertionSortVisualization = () => {
-  const { algorithmId } = useParams()
-
   // Custom color palette for Insertion Sort (using the snow to carbon theme from original)
   const insertionSortColors = {
     unsorted: '#ced4daff',
@@ -27,9 +24,7 @@ const InsertionSortVisualization = () => {
         customColors={insertionSortColors}
         allowUserInput={true}
         complexityInfo={insertionSortInfo.complexity}
-        onComplete={results => {
-          console.log('Insertion Sort completed:', results)
-        }}
+        onComplete={() => {}}
       />
     </div>
   )

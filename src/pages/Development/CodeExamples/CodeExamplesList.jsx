@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { FaArrowLeft, FaSearch, FaTimes, FaChevronDown, FaFilter, FaSlidersH } from 'react-icons/fa'
 import CodeCard from './CodeCard'
 import StyledDropdown from '../../../components/Common/StyledDropdown'
 import { useContentFilter, usePagination } from '../../../hooks/useContentFilter'
 import { sampleCodeExamples } from '../../../utils/sampleData'
+import { motion } from 'framer-motion'
 
 // Semantic color tokens from grayscale palette
 const COLORS = {

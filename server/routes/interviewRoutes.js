@@ -1,7 +1,8 @@
 const express = require('express')
-const router = express.Router()
+const { requireAuth, requireAdmin } = require('../middleware/auth')
 const {
   requestInterview,
+  showAcceptPage,
   acceptInterview,
   getInterviewSession,
   completeInterview,
@@ -9,44 +10,20 @@ const {
   submitReview,
 } = require('../controllers/interviewController')
 
-/**
- * POST /api/interview/request
- * Request a new interview session
- */
+// Opened by the interviewer from an email. The single-use token in the link is
+// the credential, and the form posts to the API's own origin, so server.js
+// mounts this router before the CORS allowlist.
+const acceptRouter = express.Router()
+acceptRouter.get('/', showAcceptPage)
+acceptRouter.post('/', express.urlencoded({ extended: false, limit: '2kb' }), acceptInterview)
+
+const router = express.Router()
+router.use(requireAuth)
 router.post('/request', requestInterview)
-
-/**
- * GET /api/interview/accept
- * Accept an interview request (triggered by email link)
- */
-router.get('/accept', acceptInterview)
-
-/**
- * GET /api/interview/admin/sessions
- * Get all active interview sessions (admin only)
- * ⚠️ IMPORTANT: This MUST come BEFORE /:sessionId route!
- */
-router.get('/admin/sessions', getAllSessions)
-
-/**
- * POST /api/interview/:sessionId/review
- * Submit review and rating for an interview
- * ⚠️ IMPORTANT: This MUST come BEFORE GET /:sessionId route!
- */
+// Must stay above /:sessionId, which matches any single segment.
+router.get('/admin/sessions', requireAdmin, getAllSessions)
 router.post('/:sessionId/review', submitReview)
-
-/**
- * POST /api/interview/:sessionId/complete
- * Complete an interview and submit feedback
- * ⚠️ IMPORTANT: This MUST come BEFORE GET /:sessionId route!
- */
 router.post('/:sessionId/complete', completeInterview)
-
-/**
- * GET /api/interview/:sessionId
- * Get details of a specific interview session
- * ⚠️ IMPORTANT: This is LAST because it matches any session ID!
- */
 router.get('/:sessionId', getInterviewSession)
 
-module.exports = router
+module.exports = { acceptRouter, interviewRoutes: router }

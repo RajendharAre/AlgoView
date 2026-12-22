@@ -13,7 +13,6 @@ const AStarGrid = ({
   closedSet,
   finalPath,
   currentCell,
-  isRunning,
   onMouseDown,
   onMouseEnter,
   onMouseUp,

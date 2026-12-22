@@ -9,7 +9,7 @@ import { motion } from 'framer-motion'
  * Memoized to prevent unnecessary re-renders
  */
 const DocumentationRow = memo(({ documentation, onRowClick, accentColor = '#343a40', colors }) => {
-  const { id, title, category, description, difficulty, embedAllowed } = documentation
+  const { title, category, description, difficulty, embedAllowed } = documentation
 
   // Difficulty badge color
   const getDifficultyColor = level => {

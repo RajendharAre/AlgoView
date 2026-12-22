@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { FaArrowLeft, FaVideo } from 'react-icons/fa'
 import VideoCard from './VideoCard'
 import VideoModal from './VideoModal'
 import VideoFilters from './VideoFilters'
 import { videosConfig, getTopics, getDifficulties } from '../../../utils/videosConfig'
+import { motion } from 'framer-motion'
 
 // Color scheme
 const COLORS = {

@@ -3,19 +3,27 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
+    "test:rules": "vitest run --config vitest.rules.config.js",
     "upload-images": "node scripts/setup-firebase-images.js",
     "map-urls": "node scripts/map-firebase-urls.js",
     "apply-mapping": "node scripts/apply-image-mapping.js",
     "setup-notifications": "node scripts/setup-notifications.js",
-    "migrate-notifications": "node scripts/migrate-notifications-to-users.js"
+    "migrate-notifications": "node scripts/migrate-notifications-to-users.js",
+    "grant-admin": "node scripts/grant-admin.js"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.8.2",
@@ -49,6 +57,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
@@ -56,11 +65,12 @@
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.0",
     "@vitejs/plugin-react-swc": "^4.2.2",
-    "@vitest/ui": "^4.0.2",
+    "@vitest/ui": "^4.1.12",
     "autoprefixer": "^10.4.21",
     "eslint": "^9.33.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
+    "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.3.0",
@@ -69,6 +79,6 @@
     "prettier": "^3.6.2",
     "tailwindcss": "^3.4.17",
     "vite": "^7.1.2",
-    "vitest": "^4.0.2"
+    "vitest": "^4.1.12"
   }
 }

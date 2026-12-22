@@ -12,8 +12,7 @@ export function Header({
   onClear,
   disabled = false,
 }) {
-  const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY
-  const hasApiKey = geminiApiKey && geminiApiKey !== 'your_gemini_api_key_here'
+  const isAvailable = isOnline
 
   return (
     <div className="flex items-center justify-between flex-1" role="banner">
@@ -29,12 +28,12 @@ export function Header({
           <div className="text-[11px] text-[var(--text-secondary,#8e8ea0)] flex items-center gap-2 truncate">
             <span className="hidden sm:inline truncate">{subtitle}</span>
             <span
-              className={`flex items-center gap-1 ${hasApiKey ? 'text-[var(--accent,#10a37f)]' : 'text-amber-400'}`}
+              className={`flex items-center gap-1 ${isAvailable ? 'text-[var(--accent,#10a37f)]' : 'text-amber-400'}`}
             >
               <span
-                className={`inline-block w-1.5 h-1.5 rounded-full ${hasApiKey ? 'bg-[var(--accent,#10a37f)]' : 'bg-[var(--text-secondary,#8e8ea0)]'}`}
+                className={`inline-block w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-[var(--accent,#10a37f)]' : 'bg-[var(--text-secondary,#8e8ea0)]'}`}
               />
-              {hasApiKey ? (
+              {isAvailable ? (
                 'Online'
               ) : (
                 <>

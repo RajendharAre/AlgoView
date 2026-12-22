@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import {
   Play,
   RotateCcw,
@@ -58,13 +58,11 @@ const FloydWarshallVisualization = () => {
     mode,
     isRunning,
     speedIndex,
-    linkSource,
     svgRef,
     isRunningRef,
     setMode,
     setIsRunning,
     setSpeedIndex,
-    setLinkSource,
     handleCanvasClick,
     handleNodeClick,
     resetGraph,

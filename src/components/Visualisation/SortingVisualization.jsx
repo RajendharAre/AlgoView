@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+
 import {
   Play,
   RotateCcw,
@@ -134,7 +134,7 @@ const SortingVisualization = ({
   const sleep = () => new Promise(r => setTimeout(r, speedRef.current))
 
   // Normalize step data from different algorithm types to a consistent format
-  const normalizeStepData = (step, arrayLength) => {
+  const normalizeStepData = (step, _arrayLength) => {
     const normalized = { ...step }
 
     // Handle different algorithm formats
@@ -318,13 +318,6 @@ const SortingVisualization = ({
       isRunningRef.current = false
       algorithmIteratorRef.current = null
     }
-  }
-
-  // Stop the current execution
-  const stopExecution = () => {
-    isRunningRef.current = false
-    setIsRunning(false)
-    setCurrentStep('Execution stopped')
   }
 
   return (

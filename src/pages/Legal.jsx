@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { Scale, ShieldCheck, FileText, Cookie, Mail } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const legalPages = [
   {

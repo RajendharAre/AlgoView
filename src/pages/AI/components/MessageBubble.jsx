@@ -7,7 +7,7 @@
 import { User, Bot } from 'lucide-react'
 import FormattedResponse from './FormattedResponse'
 
-export function MessageBubble({ message, onCopy }) {
+export function MessageBubble({ message }) {
   const isUser = message.role === 'user'
 
   const renderContent = () => {

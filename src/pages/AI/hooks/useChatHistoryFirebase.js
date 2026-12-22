@@ -15,7 +15,6 @@ import {
   doc,
   updateDoc,
   serverTimestamp,
-  getDoc,
 } from 'firebase/firestore'
 import { onAuthStateChanged } from 'firebase/auth'
 import { db, auth } from '../../../lib/firebase'
@@ -43,9 +42,7 @@ export function useChatHistoryFirebase(currentUser) {
   // Refs for cleanup and state tracking
   const chatsUnsubscribeRef = useRef(null)
   const messagesUnsubscribeRef = useRef(null)
-  const isInitializedRef = useRef(false)
   const activeChatIdRef = useRef(activeChatId)
-  const pendingMessagesRef = useRef(new Map())
 
   // Update ref when activeChatId changes
   useEffect(() => {
@@ -63,7 +60,6 @@ export function useChatHistoryFirebase(currentUser) {
       }
 
       try {
-        console.log('Creating new chat with title:', title, 'for user:', userId)
         const chatsRef = collection(db, 'users', userId, 'chats')
         const chatDoc = await addDoc(chatsRef, {
           title,
@@ -71,8 +67,6 @@ export function useChatHistoryFirebase(currentUser) {
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         })
-
-        console.log('Chat created successfully:', chatDoc.id)
 
         // Automatically select the new chat
         setActiveChatId(chatDoc.id)
@@ -169,12 +163,6 @@ export function useChatHistoryFirebase(currentUser) {
         isOptimistic: true,
       }
 
-      console.log('Creating optimistic message:', {
-        tempId,
-        role,
-        contentLength: trimmedContent.length,
-      })
-
       // Add to optimistic messages array immediately for instant UI feedback
       setOptimisticMessages(prev => [...prev, optimisticMessage])
 
@@ -187,27 +175,19 @@ export function useChatHistoryFirebase(currentUser) {
           createdAt: serverTimestamp(),
         }
 
-        console.log('Saving message to Firestore:', {
-          role,
-          contentLength: trimmedContent.length,
-          chatId: activeChatId,
-        })
         const messageRef = await addDoc(messagesRef, messageData)
-        console.log(`Message saved to Firestore with ID: ${messageRef.id}`)
 
         // Update chat's updatedAt timestamp to show it in sidebar
         const chatRef = doc(db, 'users', userId, 'chats', activeChatId)
         await updateDoc(chatRef, {
           updatedAt: serverTimestamp(),
         })
-        console.log('Chat updatedAt timestamp updated')
 
         // Generate and update chat title for first user message
         if (role === 'user') {
           try {
             const newTitle = generateChatTitle(trimmedContent)
             await updateChatTitle(userId, activeChatId, newTitle)
-            console.log('Chat title updated to:', newTitle)
           } catch (titleError) {
             console.warn('Title update failed (non-critical):', titleError.message)
           }
@@ -235,11 +215,8 @@ export function useChatHistoryFirebase(currentUser) {
 
   // Initialize chat listener when userId changes
   useEffect(() => {
-    console.log('Setting up auth listener, current userId:', userId)
-
     const unsubscribeAuth = onAuthStateChanged(auth, user => {
       if (user && user.uid) {
-        console.log('User authenticated, setting up chats listener:', user.uid)
         // Set up the real-time chats listener
         const chatsRef = collection(db, 'users', user.uid, 'chats')
         const chatsQuery = query(chatsRef, orderBy('updatedAt', 'desc'))
@@ -262,14 +239,12 @@ export function useChatHistoryFirebase(currentUser) {
               }
             })
 
-            console.log('Chats loaded:', chatList.length)
             setChats(chatList)
             setLoading(false)
             setError(null)
 
             // Auto-select first chat if none selected
             if (!activeChatIdRef.current && chatList.length > 0) {
-              console.log('Auto-selecting first chat:', chatList[0].id)
               setActiveChatId(chatList[0].id)
             }
           },
@@ -280,7 +255,6 @@ export function useChatHistoryFirebase(currentUser) {
           }
         )
       } else {
-        console.log('User not authenticated')
         setChats([])
         setMessages([])
         setActiveChatId(null)
@@ -299,13 +273,14 @@ export function useChatHistoryFirebase(currentUser) {
 
     return () => {
       unsubscribeAuth()
+      chatsUnsubscribeRef.current?.()
+      chatsUnsubscribeRef.current = null
     }
   }, [])
 
   // Set up messages listener when active chat changes
   useEffect(() => {
     if (!userId || !activeChatId) {
-      console.log('Clearing messages - no userId or activeChatId')
       setMessages([])
       setOptimisticMessages([])
 
@@ -315,8 +290,6 @@ export function useChatHistoryFirebase(currentUser) {
       }
       return
     }
-
-    console.log('Setting up messages listener for chat:', activeChatId)
 
     // Clean up previous listener
     if (messagesUnsubscribeRef.current) {
@@ -350,8 +323,6 @@ export function useChatHistoryFirebase(currentUser) {
             }
           })
 
-          console.log('Messages loaded for chat:', activeChatId, '- count:', messageList.length)
-
           // Update last message
           if (messageList.length > 0) {
             const lastMsg = messageList[messageList.length - 1]
@@ -375,6 +346,11 @@ export function useChatHistoryFirebase(currentUser) {
     } catch (error) {
       console.error('Error setting up messages listener:', error)
       setError(new Error(`Failed to set up messages: ${error.message}`))
+    }
+
+    return () => {
+      messagesUnsubscribeRef.current?.()
+      messagesUnsubscribeRef.current = null
     }
   }, [userId, activeChatId])
 

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { ArrowLeft, Home, Search } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const NotFound = () => {
   return (

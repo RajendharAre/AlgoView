@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import { Mail, MessageCircle, Clock3, Send, CheckCircle2 } from 'lucide-react'
 import { sendSupportRequest } from '../services/supportService'
+import { motion } from 'framer-motion'
 
 const channels = [
   {

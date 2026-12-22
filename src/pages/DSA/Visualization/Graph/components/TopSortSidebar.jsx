@@ -30,11 +30,8 @@ const TopSortSidebar = ({
   onSample,
   onClear,
   currentStep,
-  visited,
   queue,
   traversalOrder,
-  inDegrees,
-  activeNode,
   nodes,
   cycleDetected,
 }) => {

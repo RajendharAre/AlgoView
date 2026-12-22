@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
 import { Check, Star, Shield, CreditCard, Zap } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const Payment = () => {
   const plans = [

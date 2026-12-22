@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import Login from './Login'
 import Register from './Register'
-import { motion } from 'framer-motion'
+
 import { Brain, Zap, BarChart3 } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true)
   const location = useLocation()
-  const navigate = useNavigate()
 
   useEffect(() => {
     if (location.pathname === '/register') {

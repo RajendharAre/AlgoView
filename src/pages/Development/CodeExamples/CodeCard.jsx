@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'
-import { motion } from 'framer-motion'
+
 import { FaStar, FaTimes, FaCopy, FaCheck, FaClipboardList } from 'react-icons/fa'
+import { motion } from 'framer-motion'
 
 // Grayscale palette
 const COLORS = {

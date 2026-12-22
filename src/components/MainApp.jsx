@@ -1,11 +1,11 @@
-import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import Navbar from './Common/Navbar'
 import Footer from './Common/Footer'
 import NotificationBanner from './Common/NotificationBanner'
 import { PageTracker } from './Analytics/PageTracker'
 import SchemaMarkup from './Common/SchemaMarkup'
+import ErrorBoundary from './Common/ErrorBoundary'
 
 const MainApp = () => {
   const location = useLocation()
@@ -33,7 +33,9 @@ const MainApp = () => {
             transition={{ duration: 0.15 }}
             className="h-full"
           >
-            <Outlet />
+            <ErrorBoundary resetKey={location.pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </motion.div>
         </AnimatePresence>
       </main>

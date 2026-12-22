@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import {
   User,
   Calendar,
@@ -14,13 +14,50 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import { doc, setDoc, getDoc, onSnapshot } from 'firebase/firestore'
+import { doc, setDoc, onSnapshot } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import Loader from '../../components/Common/Loader'
+import { motion } from 'framer-motion'
+
+const EMPTY_PROFILE = {
+  avatar: null,
+  location: '',
+  website: '',
+  bio: '',
+  stats: { solved: 0, hoursPracticed: 0, contributions: 0, discussions: 0 },
+  recentActivity: [],
+  achievements: [],
+  socialProfiles: {
+    leetcode: '',
+    linkedin: '',
+    github: '',
+    hackerrank: '',
+    codechef: '',
+    codeforces: '',
+  },
+}
+
+// An earlier version of this page saved its sample profile into real accounts.
+// Treat those exact values as empty; the next save then clears them.
+const SAMPLE_VALUES = {
+  location: 'San Francisco, CA',
+  website: 'https://johndoe.dev',
+  bio: 'Passionate about algorithms and data structures. Love to help others learn through visualization.',
+  joinDate: '2023-01-15',
+}
+
+const withoutSampleValues = data =>
+  Object.fromEntries(Object.entries(data).filter(([key, value]) => value !== SAMPLE_VALUES[key]))
+
+const getJoinDate = (data, account) => {
+  const joined = data.createdAt?.toDate?.() || data.joinDate || account.metadata?.creationTime
+  return joined ? new Date(joined).toISOString() : null
+}
 
 const UserProfile = () => {
   const { userId } = useParams()
   const [user, setUser] = useState(null)
+  const [isPrivate, setIsPrivate] = useState(false)
   const [activeTab, setActiveTab] = useState('overview')
   const { user: currentUser } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
@@ -33,43 +70,13 @@ const UserProfile = () => {
     codeforces: '',
   })
 
-  // Mock user data
-  const mockUser = {
-    id: userId || '12345',
-    name: userId ? `User ${userId}` : 'John Doe',
-    email: 'john.doe@example.com',
-    avatar: null,
-    joinDate: '2023-01-15',
-    location: 'San Francisco, CA',
-    website: 'https://johndoe.dev',
-    bio: 'Passionate about algorithms and data structures. Love to help others learn through visualization.',
-    stats: {
-      solved: 0,
-      hoursPracticed: 0,
-      contributions: 0,
-      discussions: 0,
-    },
-    achievements: [
-      { id: 1, name: 'First Problem Solved', date: '2023-01-20' },
-      { id: 2, name: '50 Points Earned', date: '2023-02-15' },
-      { id: 3, name: 'Top Contributor', date: '2023-03-10' },
-    ],
-    socialProfiles: {
-      leetcode: '',
-      linkedin: '',
-      github: '',
-      hackerrank: '',
-      codechef: '',
-      codeforces: '',
-    },
-  }
-
   useEffect(() => {
     // Load user data from Firebase if current user
     if (currentUser && (!userId || userId === currentUser.uid)) {
       const unsubscribe = onSnapshot(doc(db, 'users', currentUser.uid), docSnap => {
+        setIsPrivate(false)
         if (docSnap.exists()) {
-          const userData = docSnap.data()
+          const userData = withoutSampleValues(docSnap.data())
           // Calculate dynamic stats based on user data
           let solvedCount = 0
           let hoursPracticed = 0
@@ -131,9 +138,10 @@ const UserProfile = () => {
           recentActivity = recentActivity.slice(0, 5)
 
           const loadedUser = {
-            ...mockUser,
+            ...EMPTY_PROFILE,
             ...userData,
             id: currentUser.uid,
+            joinDate: getJoinDate(userData, currentUser),
             name: userData.name || currentUser.email?.split('@')[0] || 'User',
             email: currentUser.email,
             stats: {
@@ -158,35 +166,21 @@ const UserProfile = () => {
         } else {
           // If no user doc exists, create default structure
           setUser({
-            ...mockUser,
+            ...EMPTY_PROFILE,
             id: currentUser.uid,
+            joinDate: getJoinDate({}, currentUser),
             name: currentUser.email?.split('@')[0] || 'User',
             email: currentUser.email,
-            stats: {
-              solved: 0,
-              hoursPracticed: 0,
-              contributions: 0,
-              discussions: 0,
-            },
-            recentActivity: [],
-            achievements: [],
-            socialProfiles: {
-              leetcode: '',
-              linkedin: '',
-              github: '',
-              hackerrank: '',
-              codechef: '',
-              codeforces: '',
-            },
           })
         }
       })
 
       return () => unsubscribe()
-    } else {
-      // For public profile view
-      setUser(mockUser)
     }
+    // The security rules keep every profile private to its owner.
+    setUser(null)
+    setIsPrivate(Boolean(currentUser && userId))
+    return undefined
   }, [currentUser, userId])
 
   const handleEditToggle = () => {
@@ -219,10 +213,10 @@ const UserProfile = () => {
         // Include other profile fields if they exist in the user object
         name: user.name,
         email: user.email,
-        website: user.website,
-        bio: user.bio,
-        location: user.location,
-        joinDate: user.joinDate,
+        website: user.website || '',
+        bio: user.bio || '',
+        location: user.location || '',
+        ...(user.joinDate && { joinDate: user.joinDate }),
       }
 
       // Update Firebase
@@ -238,11 +232,20 @@ const UserProfile = () => {
           },
         }))
       }
-
-      console.log('Social profiles saved successfully!')
     } catch (error) {
       console.error('Error saving social profiles:', error)
     }
+  }
+
+  if (isPrivate) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-6 text-center">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">This profile is private</h1>
+          <p className="mt-2 text-gray-600">Only its owner can see it.</p>
+        </div>
+      </div>
+    )
   }
 
   if (!user) {
@@ -281,16 +284,20 @@ const UserProfile = () => {
                 <h1 className="text-2xl font-bold">{user.name}</h1>
                 <p className="text-blue-100 mt-1">{user.email}</p>
                 <div className="flex items-center gap-4 mt-3">
-                  <div className="flex items-center gap-1">
-                    <MapPin size={16} className="text-blue-200" />
-                    <span className="text-sm text-blue-100">{user.location}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Calendar size={16} className="text-blue-200" />
-                    <span className="text-sm text-blue-100">
-                      Joined {new Date(user.joinDate).toLocaleDateString()}
-                    </span>
-                  </div>
+                  {user.location && (
+                    <div className="flex items-center gap-1">
+                      <MapPin size={16} className="text-blue-200" />
+                      <span className="text-sm text-blue-100">{user.location}</span>
+                    </div>
+                  )}
+                  {user.joinDate && (
+                    <div className="flex items-center gap-1">
+                      <Calendar size={16} className="text-blue-200" />
+                      <span className="text-sm text-blue-100">
+                        Joined {new Date(user.joinDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

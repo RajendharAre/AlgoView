@@ -128,7 +128,6 @@ pids
 
 # Gatsby files
 .cache/
-public
 
 # Storybook build outputs
 .out
@@ -171,4 +170,3 @@ firebase-emulator-cache/
 
 project_info.md
 inputs.txt
-src/pages/Admin/

@@ -1,7 +1,8 @@
 import React, { memo, useCallback } from 'react'
 import { FaSearch, FaTimes, FaSlidersH } from 'react-icons/fa'
-import { motion } from 'framer-motion'
+
 import StyledDropdown from '@/components/Common/StyledDropdown'
+import { motion } from 'framer-motion'
 
 /**
  * DocumentationFilters Component

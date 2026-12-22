@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+
 import TutorialCard from './TutorialCard'
 import { useContentFilter, usePagination } from '../../hooks/useContentFilter'
 import { sampleTutorials } from '../../utils/sampleData'
+import { motion } from 'framer-motion'
 
 export default function TutorialsSection() {
   const [tutorials, setTutorials] = useState([])

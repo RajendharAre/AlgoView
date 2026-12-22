@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
   Brain,
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { APP_COLORS, APP_SHADOWS } from '../constants/sitePalette'
+import { motion } from 'framer-motion'
 
 const COLORS = APP_COLORS
 const SHADOWS = APP_SHADOWS

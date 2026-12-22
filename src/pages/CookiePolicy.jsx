@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
 import { Cookie } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const cookieTypes = [
   {

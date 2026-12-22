@@ -66,7 +66,7 @@ const emailSchema = z
   .email('Please enter a valid email address')
   .refine(
     email => {
-      const domain = email.split('@')[1].toLowerCase()
+      const domain = email.split('@')[1]?.toLowerCase() ?? ''
       return !disposableEmailDomains.includes(domain)
     },
     {

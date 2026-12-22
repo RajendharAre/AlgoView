@@ -9,9 +9,10 @@ This document summarizes the comprehensive testing implementation for the AlgoVi
 ### 1. Component Tests
 
 #### Navbar Component
+
 - **File**: `tests/unit/components/Layout/Navbar.test.jsx`
 - **Status**: ✅ Passing
 - **Coverage**:
   - Renders navbar with logo and navigation links
   - Shows login/register buttons when user is not authenticated
-  This file was removed during repository cleanup. Keep only the root README.md as documentation.
+    This file was removed during repository cleanup. Keep only the root README.md as documentation.

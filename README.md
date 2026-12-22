@@ -1,456 +1,155 @@
 # AlgoView
 
-An interactive web application for visualizing algorithms with step-by-step animations. Built with modern React and Firebase, AlgoView helps students and developers master Data Structures and Algorithms through intuitive visualizations and hands-on practice.
+An interactive web application for visualizing algorithms with step-by-step animations, DSA practice tracking, and an AI-assisted interview mode. Built with React 19, Vite, and Firebase.
 
-<p align="center">
-  <a href="#features"><img src="https://img.shields.io/badge/Features-10+-blue.svg" alt="Features"></a>
-  <a href="#supported-algorithms"><img src="https://img.shields.io/badge/Algorithms-20+-green.svg" alt="Algorithms"></a>
-  <a href="#technologies-used"><img src="https://img.shields.io/badge/Tech-Stack-orange.svg" alt="Tech Stack"></a>
-  <a href="https://github.com/RajendharAre/AlgoView"><img src="https://img.shields.io/github/license/RajendharAre/AlgoView" alt="License"></a>
-</p>
+## Features
 
-## 🚀 Features
+- **Interactive visualizations** for sorting, searching, graph, and dynamic-programming algorithms
+- **Playback controls** — play, pause, step forward/backward, and adjustable speed
+- **Practice dashboard** — LeetCode submissions are verified server-side and progress is stored in Firestore
+- **AI-assisted interview mode** with persisted session reviews
+- **Community ideas, blogs, tutorials, and discussions** backed by Firestore
+- **Authentication** with email/password, Google, and GitHub via Firebase Auth
+- **Dark/light theme** and a responsive layout
+- **Admin tooling** — custom-claim admin access and content moderation
 
-### Core Functionality
-- 🎨 **Interactive Algorithm Visualizations** - Step-by-step animations for sorting, searching, graph, and dynamic programming algorithms
-- 🎮 **Granular Control** - Play, pause, step forward/backward, and speed control for detailed learning
-- 🔍 **Real-time Insights** - Variable tracking, complexity analysis, and performance metrics
-- 📊 **Progress Tracking** - Save learning progress, bookmark algorithms, and track completion
+## Prerequisites
 
-### User Experience
-- 🔐 **Secure Authentication** - Firebase Auth with Email/Password, Google, and GitHub OAuth
-- 🌙 **Theme Support** - Dark/light mode with system preference detection
-- 📱 **Fully Responsive** - Optimized for desktop, tablet, and mobile devices
-- ⚡ **Lightning Fast** - Built with React 19 and Vite for optimal performance
-- 🎯 **Intuitive Interface** - Clean, modern UI with smooth transitions and animations
+- **Node.js**: 20.19+ or 22.12+ (required by Vite 7)
+- **npm**: 9+
+- **Firebase project** with Authentication, Firestore, Storage, Hosting, and Cloud Functions enabled
+- **Firebase CLI**: `npm install -g firebase-tools`
 
-### Learning Platform
-- 🏆 **DSA Practice System** - Integrated LeetCode problem verification and practice tracking
-- 💰 **Reward System** - Points-based rewards for engagement and achievements
-- 👥 **Community Features** - Discussion forums and peer learning
-- 📈 **Analytics Dashboard** - Personal learning statistics and progress insights
+## Quick Start
 
-## 🛠️ Prerequisites
+1. **Install dependencies**
 
-- **Node.js**: v16 or higher
-- **Package Manager**: npm (v8+) or yarn (v1.22+)
-- **Firebase Account**: For authentication and database services
-- **Git**: For version control
-- **Modern Browser**: Chrome, Firefox, Safari, or Edge (latest versions)
-
-## 🚀 Quick Start
-
-### Installation & Setup
-
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/RajendharAre/AlgoView.git
-   cd algoview
-   ```
-
-2. **Install Dependencies**
    ```bash
    npm install
-   # or
-   yarn install
    ```
 
-3. **Environment Configuration**
-   
-   Create a `.env.local` file in the root directory:
-   
-   ```env
-   # Firebase Configuration
-   VITE_FIREBASE_API_KEY=your_api_key_here
-   VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
-   VITE_FIREBASE_PROJECT_ID=your_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-   VITE_FIREBASE_APP_ID=your_app_id
+2. **Configure environment variables**
+
+   ```bash
+   cp .env.example .env.local
    ```
 
-4. **Start Development Server**
+   Fill in the `VITE_FIREBASE_*` values from your Firebase project settings. `VITE_GA4_MEASUREMENT_ID` is optional and only needed for analytics.
+
+3. **Start the frontend**
+
    ```bash
    npm run dev
-   # Server will start at http://localhost:3000
    ```
 
-5. **Access the Application**
-   Open your browser and navigate to `http://localhost:3000`
+   The app runs at `http://localhost:3000`. Vite proxies `/api/*` to the Express server on port 5000 and `/cf/*` to the deployed Cloud Functions.
 
-### Alternative Setup Options
+4. **Start the Express API** (required for interview reviews, LeetCode verification, and support mail)
 
-**Using Docker:**
-```bash
-# Build and run with Docker
-docker-compose up -d
-```
+   ```bash
+   cd server
+   npm install
+   cp .env.example .env
+   npm run dev
+   ```
 
-**Using Vercel for Deployment:**
-```bash
-# Deploy to Vercel
-vercel --prod
-```
+   The server authenticates requests with a Firebase ID token (`Authorization: Bearer <token>`) and needs Admin SDK credentials: either `server/serviceAccountKey.json` or the `FIREBASE_SERVICE_ACCOUNT_PATH` environment variable.
 
-## 📋 Available Scripts
+## Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server with hot reload (port 3000) |
-| `npm run build` | Create optimized production build |
-| `npm run preview` | Preview production build locally |
-| `npm run serve` | Serve production build locally |
-| `npm run test` | Run tests in watch mode |
-| `npm run test:ui` | Open interactive test UI dashboard |
-| `npm run test:run` | Run all tests once |
-| `npm run test:coverage` | Run tests with coverage report |
-| `npm run lint` | Check code for linting errors |
-| `npm run lint:fix` | Automatically fix linting issues |
-| `npm run format` | Format code with Prettier |
-| `npm run clean` | Clean build artifacts and cache |
-| `npm run analyze` | Analyze bundle size |
+| Command                         | Description                                                     |
+| ------------------------------- | --------------------------------------------------------------- |
+| `npm run dev`                   | Start the Vite dev server (port 3000)                           |
+| `npm run build`                 | Build for production into `dist/`                               |
+| `npm run preview`               | Preview the production build locally                            |
+| `npm run lint`                  | Run ESLint over the whole repository                            |
+| `npm run lint:fix`              | Run ESLint with automatic fixes                                 |
+| `npm run format`                | Format the repository with Prettier                             |
+| `npm run format:check`          | Check formatting without writing changes                        |
+| `npm run test`                  | Run Vitest in watch mode                                        |
+| `npm run test:ui`               | Open the Vitest UI                                              |
+| `npm run test:run`              | Run the test suite once                                         |
+| `npm run grant-admin`           | Grant or revoke the `admin` custom claim (`--revoke` to remove) |
+| `npm run upload-images`         | Upload blog images to Firebase Storage                          |
+| `npm run map-urls`              | Generate a mapping of local image paths to Storage URLs         |
+| `npm run apply-mapping`         | Apply the generated image mapping to sample data                |
+| `npm run setup-notifications`   | Seed notification documents                                     |
+| `npm run migrate-notifications` | Move legacy root notifications into user subcollections         |
 
-### Development Workflow
+## Tech Stack
 
-```bash
-# Start development
-npm run dev
+- **Frontend**: React 19, Vite 7, React Router 7, Redux Toolkit, Tailwind CSS
+- **Animation and visuals**: Framer Motion, Cytoscape.js, Lucide React, react-icons
+- **Backend**: Express (CommonJS) for interview/LeetCode/support APIs; Firebase Cloud Functions v2 (ESM) for email codes, Gemini proxy, and the production LeetCode proxy
+- **Data**: Firebase Auth, Cloud Firestore, Cloud Storage, Firebase Hosting
+- **Tooling**: ESLint 9 (flat config), Prettier, Vitest, React Testing Library, jsdom
 
-# Run tests during development
-npm run test
-
-# Check code quality
-npm run lint && npm run format
-
-# Prepare for production
-npm run build && npm run preview
-```
-
-## 🧰 Technologies Used
-
-### Core Stack
-- **Frontend Framework:** React 19 with JSX
-- **Build Tool:** Vite (⚡ Ultra-fast builds)
-- **State Management:** Redux Toolkit
-- **Routing:** React Router v6
-- **Authentication:** Firebase Authentication
-- **Database:** Cloud Firestore
-- **Storage:** Firebase Cloud Storage
-
-### UI & Styling
-- **Styling Framework:** Tailwind CSS
-- **Animations:** Framer Motion
-- **Icons:** Lucide React
-- **Component Library:** Custom-built components
-- **Charts:** Recharts (for analytics)
-
-### Algorithm Visualization
-- **Graph Visualization:** Cytoscape.js
-- **Array Visualization:** Custom Canvas Implementation
-- **Tree Visualization:** D3.js integration
-- **Animation Engine:** CSS3 + JavaScript
-
-### Development & Testing
-- **Testing Framework:** Vitest + React Testing Library
-- **Code Quality:** ESLint + Prettier
-- **Type Checking:** PropTypes (planned: TypeScript migration)
-- **CI/CD:** GitHub Actions (planned)
-- **Deployment:** Vercel/Firebase Hosting
-
-### APIs & Services
-- **LeetCode Integration:** Custom backend proxy
-- **AI Assistance:** Google Gemini API (optional)
-- **Analytics:** Firebase Analytics
-- **Performance Monitoring:** Sentry (planned)
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 algoview/
-├── public/                 # Static assets and favicon
-├── server/                 # Backend API server
-│   ├── controllers/       # Route controllers
-│   ├── routes/           # API route definitions
-│   ├── middleware/       # Express middleware
-│   └── server.js         # Main server entry point
+├── functions/              # Cloud Functions v2 (email codes, Gemini proxy, LeetCode proxy)
+├── public/                 # Static assets
+├── scripts/                # One-off maintenance and seed scripts
+├── server/                 # Express API (interview sessions, reviews, support mail)
 ├── src/
-│   ├── algorithms/        # Algorithm implementations
-│   │   ├── Sorting/      # Sorting algorithms (Bubble, Quick, Merge, etc.)
-│   │   ├── Searching/    # Search algorithms (Binary, Linear)
-│   │   ├── Graph/        # Graph algorithms (BFS, DFS, Dijkstra, etc.)
-│   │   ├── DP/           # Dynamic Programming algorithms
-│   │   └── index.js      # Algorithm registry
-│   ├── components/
-│   │   ├── Auth/         # Authentication components (Login, Register)
-│   │   ├── Common/       # Shared components (Navbar, Footer, Loader)
-│   │   ├── Layout/       # Layout components (Sidebar, ProtectedRoute)
-│   │   ├── DSA/          # DSA-specific components
-│   │   └── Visualization/# Algorithm visualization components
-│   ├── features/         # Feature-based modules
-│   │   ├── auth/         # Authentication feature
-│   │   ├── algorithms/   # Algorithm visualization feature
-│   │   ├── dsa/          # DSA practice feature
-│   │   └── profile/      # User profile feature
-│   ├── hooks/            # Custom React hooks
-│   │   ├── useAlgorithm.js
-│   │   ├── useAuth.js
-│   │   └── useVisualization.js
-│   ├── lib/              # External library configurations
-│   │   ├── firebase.js   # Firebase initialization
-│   │   └── firebase-mock.js # Mock Firebase for testing
-│   ├── pages/            # Page components
-│   │   ├── Home.jsx      # Landing page
-│   │   ├── DSA.jsx       # DSA dashboard
-│   │   ├── Practice.jsx  # Practice interface
-│   │   ├── About.jsx     # About page
-│   │   └── ...           # Other pages
-│   ├── store/            # Redux store
-│   │   ├── slices/       # Redux slices
-│   │   └── index.js      # Store configuration
-│   ├── styles/           # Global styles and Tailwind config
-│   ├── utils/            # Utility functions and constants
-│   │   ├── algorithmUtils.js
-│   │   └── helpers.js
-│   ├── constants/        # Application constants
-│   ├── App.jsx           # Main app component
-│   └── main.jsx          # Entry point
-├── tests/                # Test files
-│   ├── unit/            # Unit tests
-│   ├── integration/     # Integration tests
-│   └── e2e/             # End-to-end tests
-├── docs/                 # Documentation
-├── .github/              # GitHub workflows
-├── .vscode/              # VS Code settings
-├── .env.example          # Environment variables template
-├── firebase.json         # Firebase configuration
-├── tailwind.config.js    # Tailwind CSS configuration
-├── vite.config.js        # Vite configuration
-└── package.json          # Project dependencies and scripts
+│   ├── algorithms/         # Algorithm implementations and info metadata
+│   ├── components/         # Shared UI components
+│   ├── constants/          # Palette and visualization constants
+│   ├── context/            # Theme context
+│   ├── data/               # Static content data
+│   ├── docs/               # Feature-level API notes
+│   ├── features/           # Feature documentation
+│   ├── hooks/              # Reusable hooks
+│   ├── lib/                # Firebase initialization and helpers
+│   ├── pages/              # Route pages (DSA, AI, Blog, Ideas, Interview, ...)
+│   ├── services/           # Firestore and API service modules
+│   ├── store/              # Redux store and slices
+│   ├── styles/             # Global CSS
+│   ├── utils/              # Shared utilities
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── routes.jsx
+├── tests/                  # Unit, integration, and end-to-end tests
+├── eslint.config.js
+├── firebase.json
+├── firestore.rules
+├── storage.rules
+├── tailwind.config.js
+└── vite.config.js
 ```
 
-## 📚 Documentation
+## Supported Algorithms
 
-### Developer Guides
-- 📖 [Components Guide](docs/components.md) - Component architecture and usage
-- 🎯 [Hooks Documentation](docs/hooks.md) - Custom hooks API reference
-- 🔤 [Algorithms Documentation](docs/algorithms.md) - Algorithm implementations
-- 🛠️ [Utilities & Libraries](docs/utils-lib.md) - Helper functions and utilities
-- 🔑 [Firebase OAuth Setup](FIREBASE_OAUTH_SETUP.md) - Authentication configuration
+- **Sorting**: Bubble, Insertion, Selection, Merge, Quick, Heap, Bucket
+- **Searching**: Linear, Binary, A\*
+- **Graph**: BFS, DFS, Dijkstra, Bellman-Ford, Floyd-Warshall, Topological Sort, Prim, Kruskal, Kosaraju, PageRank, Graph Coloring, Travelling Salesman
+- **Dynamic programming**: Fibonacci, Climbing Stairs
 
-### User Guides
-- 🎓 [Getting Started Guide](docs/getting-started.md) - User onboarding
-- 🎮 [Algorithm Visualization Tutorial](docs/visualization-tutorial.md) - How to use visualizations
-- 🏆 [DSA Practice Guide](docs/dsa-practice.md) - Practice system walkthrough
-- ⚙️ [Settings & Preferences](docs/settings.md) - User configuration
+## Documentation
 
-### API Documentation
-- 🌐 [Backend API Reference](docs/api-reference.md) - REST API documentation
-- 🔌 [LeetCode Integration](docs/leetcode-integration.md) - Problem verification system
-- 📊 [Analytics API](docs/analytics-api.md) - Progress tracking endpoints
+- [Documentation index](DOCUMENTATION_INDEX.md)
+- [Server API notes](server/README.md)
+- [LeetCode API integration](src/docs/LEETCODE_API_INTEGRATION.md)
+- [Testing guidelines](tests/TESTING_GUIDELINES.md)
+- [Test summary](tests/TEST_SUMMARY.md)
+- [Stage 1 stability changes](docs/STAGE_1_STABILITY.md)
+- [DSA Practice refactoring notes](src/pages/DSA/Practice/REFACTORING_COMPLETE.md)
 
-## 🧠 Supported Algorithms
+## Security and Deployment
 
-### 🔢 Sorting Algorithms
-- **Bubble Sort** - Simple comparison-based sorting
-- **Insertion Sort** - Efficient for small datasets
-- **Selection Sort** - In-place comparison sort
-- **Merge Sort** - Divide-and-conquer approach
-- **Quick Sort** - Efficient partition-based sorting
-- **Heap Sort** - Binary heap-based sorting
-- **Radix Sort** - Non-comparison integer sorting
-- **Bucket Sort** - Distribution-based sorting
+- Firestore access is controlled by [firestore.rules](firestore.rules). Deploy rule changes with `firebase deploy --only firestore:rules`.
+- Admin access uses the `admin` custom claim. Grant it with `npm run grant-admin -- <email-or-uid>`; never store an admin flag in a client-writable document.
+- Email verification and password reset codes are written only by Cloud Functions; client access to the pending-verification/reset collections is denied.
+- Production builds: `npm run build` and then `firebase deploy` (Hosting rewrites `/cf/*` and `/api/leetcode/**` to Cloud Functions).
 
-### 🔍 Searching Algorithms
-- **Linear Search** - Sequential search through array
-- **Binary Search** - Efficient sorted array search
+## Contributing
 
-### 🌐 Graph Algorithms
-- **Breadth-First Search (BFS)** - Level-order traversal
-- **Depth-First Search (DFS)** - Depth-wise traversal
-- **Dijkstra's Algorithm** - Shortest path in weighted graphs
-- **Bellman-Ford Algorithm** - Shortest path with negative weights
-- **Floyd-Warshall Algorithm** - All-pairs shortest path
+1. Fork the repository and create a feature branch.
+2. Keep `npm run lint` and `npm run build` green.
+3. Add or update tests where behavior changes.
+4. Open a pull request with a clear description and reproduction steps.
 
-### 🧮 Dynamic Programming
-- **0/1 Knapsack Problem** - Classic optimization problem
-- **Longest Common Subsequence** - String similarity
-- **Coin Change Problem** - Minimum coins required
+## License
 
-### 📊 Data Structures
-- **Binary Search Tree** - Sorted tree structure
-- **AVL Tree** - Self-balancing binary search tree
-- **Heap** - Priority queue implementation
-
-*More algorithms being actively developed!*
-
-## 🤝 Contributing
-
-We welcome contributions from the community! Here's how you can help improve AlgoView:
-
-### Getting Started
-1. **Fork the Repository** - Click the fork button at the top right
-2. **Clone Your Fork**
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/AlgoView.git
-   cd algoview
-   ```
-3. **Create Feature Branch**
-   ```bash
-   git checkout -b feature/your-amazing-feature
-   ```
-
-### Development Guidelines
-
-#### Code Standards
-- Follow the existing code style (ESLint + Prettier)
-- Write meaningful commit messages
-- Include tests for new features
-- Update documentation when necessary
-- Ensure all tests pass before submitting PR
-
-#### Pull Request Process
-1. **Update Documentation** - Update README.md and relevant docs
-2. **Run Tests** - `npm run test` and ensure all pass
-3. **Check Linting** - `npm run lint` and fix any issues
-4. **Squash Commits** - Keep commit history clean
-5. **Submit PR** - Provide detailed description of changes
-
-### Areas Needing Contribution
-- ✨ New algorithm visualizations
-- 🐛 Bug fixes and performance improvements
-- 📖 Documentation enhancements
-- 🎨 UI/UX improvements
-- 🧪 Additional test coverage
-- 🌍 Internationalization support
-
-### Community Guidelines
-- Be respectful and constructive
-- Help others in issues and discussions
-- Follow the code of conduct
-- Share knowledge and mentor newcomers
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-```
-MIT License
-
-Copyright (c) 2026 Rajendhar Are
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-```
-
-## 🚀 Future Enhancements
-
-### Planned Features (v2.0 Roadmap)
-
-#### Advanced Algorithms
-- 🔥 **Advanced Graph Algorithms**
-  - Minimum Spanning Tree (Prim's, Kruskal's)
-  - Topological Sorting
-  - Strongly Connected Components
-  - Network Flow Algorithms
-
-- 🧠 **Machine Learning Visualizations**
-  - Neural Network architectures
-  - Decision Trees and Random Forests
-  - Clustering algorithms (K-means, DBSCAN)
-  - Gradient Descent visualization
-
-- 📊 **Advanced Data Structures**
-  - Red-Black Trees
-  - B-Trees and B+ Trees
-  - Trie and Suffix Trees
-  - Segment Trees and Fenwick Trees
-
-#### Enhanced Learning Experience
-- 🎓 **Adaptive Learning Path**
-  - Personalized curriculum based on skill level
-  - Intelligent difficulty adjustment
-  - Spaced repetition system
-  - Mastery-based progression
-
-- 🤖 **AI-Powered Assistance**
-  - Intelligent code hint system
-  - Natural language algorithm explanation
-  - Automated complexity analysis
-  - Personalized learning recommendations
-
-- 🎮 **Gamification Improvements**
-  - Leaderboards and rankings
-  - Achievement badges and milestones
-  - Competitive coding challenges
-  - Peer collaboration features
-
-#### Technical Improvements
-- ⚡ **Performance Optimization**
-  - WebAssembly integration for heavy computations
-  - Progressive Web App (PWA) support
-  - Offline mode capabilities
-  - Improved rendering performance
-
-- 🌐 **Platform Expansion**
-  - Mobile app development (React Native)
-  - Desktop application (Electron)
-  - VS Code extension
-  - Browser extension
-
-- 🔧 **Developer Experience**
-  - TypeScript migration
-  - Comprehensive API documentation
-  - Plugin architecture for custom algorithms
-  - Export/import functionality for custom visualizations
-
-### Long-term Vision
-- 🌍 **Global Accessibility**
-  - Multi-language support (10+ languages)
-  - Cultural adaptation for different regions
-  - Accessibility features for disabled users
-  - Low-bandwidth optimized versions
-
-- 🤝 **Community Platform**
-  - User-generated algorithm visualizations
-  - Collaborative learning spaces
-  - Mentorship programs
-  - Open-source algorithm library
-
-- 🏢 **Enterprise Solutions**
-  - LMS integration for educational institutions
-  - Corporate training platforms
-  - Interview preparation suites
-  - Certification programs
-
-## 🆘 Support & Community
-
-### Getting Help
-- 🐛 **Bug Reports**: [GitHub Issues](https://github.com/RajendharAre/AlgoView/issues)
-- 💬 **Discussions**: [GitHub Discussions](https://github.com/RajendharAre/AlgoView/discussions)
-- 📧 **Email Support**: arerajendhar33@gmail.com
-- 📱 **Social Media**: [@AlgoViewPlatform](https://twitter.com/AlgoViewPlatform)
-
-### Community Resources
-- 📚 **Wiki**: Comprehensive documentation and tutorials
-- 🎥 **Video Tutorials**: YouTube channel with walkthroughs
-- 📖 **Blog**: Technical articles and release announcements
-- 🗣️ **Slack/Discord**: Real-time community chat
-
-### Contributing to Support
-- Answer questions in discussions
-- Create tutorial content
-- Report documentation issues
-- Translate content to other languages
-
----
-
-<p align="center">
-  Made with ❤️ by the AlgoView Community
-</p>
+This project is licensed under the MIT License. See [LICENSE](LICENSE).

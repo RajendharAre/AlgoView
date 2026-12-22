@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { trackPageView } from '../../lib/analytics'
 import { BarChart3, Users, Eye, Clock, TrendingUp, TrendingDown } from 'lucide-react'
@@ -56,7 +57,7 @@ const ChartPlaceholder = ({ title, description }) => {
 
 export default function AnalyticsDashboard() {
   const { user } = useAuth()
-  const [isAdmin, setIsAdmin] = useState(false)
+  const isAdmin = useIsAdmin(user)
   const [metrics, setMetrics] = useState({
     totalUsers: 0,
     newUsers: 0,
@@ -77,12 +78,6 @@ export default function AnalyticsDashboard() {
     // Track page view
     trackPageView('/analytics', 'Analytics Dashboard')
 
-    // Check if user is admin (for now just a placeholder)
-    // In future, fetch from Firebase user claims
-    if (user) {
-      setIsAdmin(user.email?.endsWith('@algovieww.me') || false)
-    }
-
     // Fetch analytics data from GA4 API (implement later)
     // For now, using mock data
     setMetrics({
@@ -93,7 +88,7 @@ export default function AnalyticsDashboard() {
       avgSessionDuration: 4.2,
       bounceRate: 32.5,
     })
-  }, [user])
+  }, [])
 
   if (!user || !isAdmin) {
     return (

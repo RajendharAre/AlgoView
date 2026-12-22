@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import { Send, Tag, User } from 'lucide-react'
 import { useAuth } from '../../../hooks/useAuth'
 import { db } from '../../../lib/firebase'
-import { doc, setDoc } from 'firebase/firestore'
-import { serverTimestamp } from 'firebase/firestore'
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 
 const DSADiscussionNew = () => {
   const [title, setTitle] = useState('')
@@ -39,10 +39,7 @@ const DSADiscussionNew = () => {
         .map(tag => tag.trim())
         .filter(tag => tag)
 
-      // Create discussion document
-      const discussionRef = doc(db, 'discussions', Date.now().toString())
-
-      await setDoc(discussionRef, {
+      const discussionRef = await addDoc(collection(db, 'discussions'), {
         title: title.trim(),
         content: content.trim(),
         tags: tagsArray,
@@ -55,8 +52,7 @@ const DSADiscussionNew = () => {
         lastActivity: serverTimestamp(),
       })
 
-      // Navigate to the discussions list
-      navigate('/dsa/discussions')
+      navigate(`/dsa/discussions/${discussionRef.id}`)
     } catch (err) {
       console.error('Error creating discussion:', err)
       setError('Failed to create discussion. Please try again.')

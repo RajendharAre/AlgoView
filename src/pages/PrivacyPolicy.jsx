@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
 import { ShieldCheck } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 export default function PrivacyPolicy() {
   return (

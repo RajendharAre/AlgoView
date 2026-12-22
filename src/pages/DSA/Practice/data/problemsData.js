@@ -96,7 +96,7 @@ export const PROBLEM_CATEGORIES = {
 }
 
 // Helper function to generate problems for a category (uses UNIQUE problems)
-export const generateSampleProblems = (categoryId, categoryName, count = 30) => {
+export const generateSampleProblems = (categoryId, categoryName, _count = 30) => {
   const problems = []
 
   // Map category names to their unique problems
@@ -142,7 +142,7 @@ export const generateSampleProblems = (categoryId, categoryName, count = 30) => 
 export const generateAllProblems = () => {
   const allProblems = []
 
-  Object.entries(PROBLEM_CATEGORIES).forEach(([key, category]) => {
+  Object.entries(PROBLEM_CATEGORIES).forEach(([, category]) => {
     const categoryProblems = generateSampleProblems(category.id, category.name, 30)
     allProblems.push(...categoryProblems)
   })

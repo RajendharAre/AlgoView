@@ -9,7 +9,9 @@ import Navbar from '../../../../src/components/Common/Navbar'
 vi.mock('../../../../src/lib/firebase', () => ({
   auth: {
     signOut: vi.fn(),
+    onAuthStateChanged: vi.fn(() => vi.fn()),
   },
+  db: {},
 }))
 
 // Mock the Firebase auth functions
@@ -65,14 +67,15 @@ describe('Navbar Component', () => {
     )
 
     // Check if logo is rendered
-    expect(screen.getByText('AlgorithmVis')).toBeInTheDocument()
+    expect(screen.getByText('AlgoView')).toBeInTheDocument()
 
     // Check if navigation links are rendered
     expect(screen.getByText('Home')).toBeInTheDocument()
     expect(screen.getByText('DSA')).toBeInTheDocument()
     expect(screen.getByText('Development')).toBeInTheDocument()
-    expect(screen.getByText('Community')).toBeInTheDocument()
-    expect(screen.getByText('Rewards')).toBeInTheDocument()
+    expect(screen.getByText('Ideas')).toBeInTheDocument()
+    expect(screen.getByText('AI')).toBeInTheDocument()
+    expect(screen.getByText('About')).toBeInTheDocument()
   })
 
   it('shows login/register buttons when user is not authenticated', () => {
@@ -112,8 +115,7 @@ describe('Navbar Component', () => {
     )
 
     // Click on the user dropdown to reveal the menu
-    const userButton = screen.getByRole('button', { name: /Test User/i })
-    fireEvent.click(userButton)
+    fireEvent.click(screen.getByRole('button', { name: 'Open user menu' }))
 
     expect(screen.getByText('Sign out')).toBeInTheDocument()
   })

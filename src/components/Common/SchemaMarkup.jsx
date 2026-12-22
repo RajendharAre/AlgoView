@@ -13,7 +13,6 @@ export const SchemaMarkup = () => {
     url: 'https://algovieww.me',
     logo: 'https://algovieww.me/logo.png',
     description: 'Interactive Algorithm Visualizer and DSA Learning Platform',
-    sameAs: ['https://twitter.com/algoview', 'https://github.com/algoview'],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'Customer Support',
@@ -37,13 +36,6 @@ export const SchemaMarkup = () => {
       priceCurrency: 'INR',
       availability: 'https://schema.org/InStock',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      ratingCount: '150',
-      bestRating: '5',
-      worstRating: '1',
-    },
     creator: {
       '@type': 'Organization',
       name: 'AlgoView Team',
@@ -53,7 +45,7 @@ export const SchemaMarkup = () => {
   // Educational platform schema
   const educationalSchema = {
     '@context': 'https://schema.org',
-    '@type': 'EducationalWebsiteType',
+    '@type': 'WebSite',
     name: 'AlgoView - Algorithm Learning Platform',
     url: 'https://algovieww.me',
     description:
@@ -62,7 +54,6 @@ export const SchemaMarkup = () => {
       '@type': 'Thing',
       name: 'Data Structures and Algorithms',
     },
-    teaches: ['Sorting Algorithms', 'Graph Algorithms', 'Dynamic Programming', 'Data Structures'],
   }
 
   // FAQ Schema
@@ -83,7 +74,7 @@ export const SchemaMarkup = () => {
         name: 'Is AlgoView free to use?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes, AlgoView offers free access to most features. We also offer premium features for enhanced learning experience.',
+          text: 'Yes. The visualizations, tutorials and practice problems are free to use.',
         },
       },
       {

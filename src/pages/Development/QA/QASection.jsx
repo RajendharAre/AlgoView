@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { FaChevronDown, FaThumbsUp, FaEye, FaCheckCircle, FaSearch, FaTimes } from 'react-icons/fa'
 import QAMarkdown from './QAMarkdown'
 import {

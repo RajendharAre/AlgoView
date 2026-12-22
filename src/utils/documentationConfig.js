@@ -426,7 +426,7 @@ export const filterDocumentation = ({
   searchQuery = '',
   category = null,
   difficulty = null,
-  selectedTags = [],
+  selectedTags: _selectedTags = [],
 }) => {
   let filtered = [...docs]
 

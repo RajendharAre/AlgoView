@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import { Save, Upload, FileText, Link, Tag } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const DSAContributeNew = () => {
   const [title, setTitle] = useState('')
@@ -12,7 +13,6 @@ const DSAContributeNew = () => {
   const handleSubmit = e => {
     e.preventDefault()
     // Handle submission logic here
-    console.log({ title, category, content, tags, difficulty })
   }
 
   return (

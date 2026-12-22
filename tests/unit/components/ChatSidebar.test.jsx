@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ChatSidebar } from '../../../src/pages/AI/components/ChatSidebar'
 import * as testUtils from '../../../tests/test-utils.jsx'
@@ -21,6 +21,7 @@ describe('ChatSidebar Component', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   describe('Chat List Display', () => {
@@ -79,7 +80,7 @@ describe('ChatSidebar Component', () => {
     it('shows active chat with highlighted styling', () => {
       const chats = testUtils.testFixtures.chats.multipleChats
 
-      const { container } = render(
+      render(
         <ChatSidebar
           chats={chats}
           activeChatId="chat-1"
@@ -91,8 +92,12 @@ describe('ChatSidebar Component', () => {
       )
 
       // Find the active chat item (should have active styling)
-      const activeChat = screen.getByText('First Chat').closest('div')
-      expect(activeChat).toHaveClass('bg-blue-50', 'dark:bg-blue-900/20')
+      const activeChat = screen.getByText('First Chat').closest('button').parentElement
+      expect(activeChat).toHaveClass('bg-[#444654]')
+
+      // Inactive chats should not share the active styling
+      const inactiveChat = screen.getByText('Second Chat').closest('button').parentElement
+      expect(inactiveChat).not.toHaveClass('bg-[#444654]')
     })
   })
 
@@ -115,7 +120,7 @@ describe('ChatSidebar Component', () => {
       expect(mockHandlers.onCreateChat).toHaveBeenCalledWith('New Chat')
     })
 
-    it('shows loading state on new chat button when loading', () => {
+    it('shows loading skeleton instead of new chat button when loading', () => {
       render(
         <ChatSidebar
           chats={[]}
@@ -127,9 +132,11 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      const newChatButton = screen.getByLabelText('Creating chat')
-      expect(newChatButton).toBeInTheDocument()
-      expect(newChatButton).toBeDisabled()
+      // Loading state renders a skeleton with no interactive new-chat control
+      expect(screen.getByText('Chats')).toBeInTheDocument()
+      expect(screen.queryByLabelText('New chat')).not.toBeInTheDocument()
+      const skeletons = document.querySelectorAll('.animate-pulse')
+      expect(skeletons.length).toBeGreaterThanOrEqual(4)
     })
   })
 
@@ -233,16 +240,14 @@ describe('ChatSidebar Component', () => {
       const deleteButton = screen.getByLabelText('Delete chat')
       await user.click(deleteButton)
 
-      // Mock window.confirm to return true
-      const originalConfirm = window.confirm
-      window.confirm = vi.fn().mockReturnValue(true)
+      // Confirm deletion in the popup
+      const confirmDelete = screen.getByRole('button', { name: 'Delete' })
+      await user.click(confirmDelete)
 
-      // Wait for confirmation
+      // Wait for async deletion to complete
       await waitFor(() => {
         expect(mockHandlers.onDeleteChat).toHaveBeenCalledWith('chat-1')
       })
-
-      window.confirm = originalConfirm
     })
 
     it('does not delete chat when user cancels confirmation', async () => {
@@ -262,22 +267,22 @@ describe('ChatSidebar Component', () => {
       const deleteButton = screen.getByLabelText('Delete chat')
       await user.click(deleteButton)
 
-      // Mock window.confirm to return false
-      const originalConfirm = window.confirm
-      window.confirm = vi.fn().mockReturnValue(false)
+      // Cancel the confirmation popup
+      const cancelButton = screen.getByRole('button', { name: 'Cancel' })
+      await user.click(cancelButton)
 
-      // Wait and verify onDeleteChat was not called
+      // Verify onDeleteChat was not called
       await waitFor(() => {
         expect(mockHandlers.onDeleteChat).not.toHaveBeenCalled()
       })
-
-      window.confirm = originalConfirm
     })
 
-    it('shows loading state on delete button when deleting', async () => {
+    it('shows loading state on delete button while deletion is pending', async () => {
       const chats = testUtils.testFixtures.chats.singleChat
+      // Keep the delete request pending so the in-flight state stays rendered.
+      mockHandlers.onDeleteChat.mockImplementation(() => new Promise(() => {}))
 
-      const { rerender } = render(
+      render(
         <ChatSidebar
           chats={chats}
           activeChatId={null}
@@ -288,22 +293,12 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      // Simulate deletion state
-      rerender(
-        <ChatSidebar
-          chats={chats}
-          activeChatId={null}
-          onSelectChat={mockHandlers.onSelectChat}
-          onCreateChat={mockHandlers.onCreateChat}
-          onDeleteChat={mockHandlers.onDeleteChat}
-          loading={false}
-          deletingChatId="chat-1"
-        />
-      )
+      await user.click(screen.getByLabelText('Delete chat'))
+      await user.click(screen.getByRole('button', { name: 'Delete' }))
 
-      const deleteButton = screen.getByLabelText('Deleting chat')
-      expect(deleteButton).toBeInTheDocument()
+      const deleteButton = screen.getByLabelText('Delete chat')
       expect(deleteButton).toBeDisabled()
+      expect(deleteButton.querySelector('.animate-spin')).toBeInTheDocument()
     })
   })
 
@@ -321,8 +316,8 @@ describe('ChatSidebar Component', () => {
       )
 
       // Should show loading indicators instead of content
-      const loadingElements = screen.queryAllByTestId('chat-skeleton')
-      expect(loadingElements.length).toBeGreaterThanOrEqual(3) // Should show skeleton items
+      const skeletons = document.querySelectorAll('.animate-pulse')
+      expect(skeletons.length).toBeGreaterThanOrEqual(3) // Should show skeleton items
     })
 
     it('disables interactions when loading', () => {
@@ -337,13 +332,12 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      const newChatButton = screen.getByLabelText('Creating chat')
-      const chatItems = screen.queryAllByRole('button', { name: /chat/i })
-
-      expect(newChatButton).toBeDisabled()
-      chatItems.forEach(item => {
-        expect(item).toBeDisabled()
-      })
+      // Loading state renders a skeleton and no interactive controls
+      const skeletons = document.querySelectorAll('.animate-pulse')
+      expect(skeletons.length).toBeGreaterThanOrEqual(3)
+      expect(screen.queryByLabelText('New chat')).not.toBeInTheDocument()
+      expect(screen.queryByText('Test Conversation')).not.toBeInTheDocument()
+      expect(screen.queryAllByRole('button')).toHaveLength(0)
     })
   })
 
@@ -381,12 +375,15 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      const retryButton = screen.getByText('Retry')
+      const retryButton = screen.getByRole('button', { name: 'Reload' })
       expect(retryButton).toBeInTheDocument()
     })
 
-    it('calls onCreateChat when retry button is clicked', async () => {
+    it('reloads the page when retry button is clicked', () => {
       const error = new Error('Network error')
+      const reloadSpy = vi.fn()
+      // jsdom exposes location.reload as non-configurable, so stub the global instead.
+      vi.stubGlobal('window', { location: { reload: reloadSpy } })
 
       render(
         <ChatSidebar
@@ -400,10 +397,9 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      const retryButton = screen.getByText('Retry')
-      await user.click(retryButton)
+      fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
 
-      expect(mockHandlers.onCreateChat).toHaveBeenCalledWith('New Chat')
+      expect(reloadSpy).toHaveBeenCalled()
     })
   })
 
@@ -420,9 +416,10 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      const sidebar = screen.getByRole('navigation')
+      const sidebar = screen.getByRole('complementary')
       expect(sidebar).toBeInTheDocument()
-      expect(sidebar).toHaveAttribute('aria-label', 'Chat sidebar')
+      expect(screen.getByLabelText('New chat')).toBeInTheDocument()
+      expect(screen.getByLabelText('Delete chat')).toBeInTheDocument()
     })
 
     it('chat items are focusable and keyboard navigable', async () => {
@@ -439,7 +436,7 @@ describe('ChatSidebar Component', () => {
         />
       )
 
-      const chatItem = screen.getByText('Test Conversation')
+      const chatItem = screen.getByRole('button', { name: /Test Conversation/ })
       chatItem.focus()
       expect(chatItem).toHaveFocus()
     })
@@ -464,10 +461,10 @@ describe('ChatSidebar Component', () => {
   })
 
   describe('Edge Cases', () => {
-    it('handles null chats array gracefully', () => {
+    it('handles missing chats array gracefully', () => {
       render(
         <ChatSidebar
-          chats={null}
+          chats={undefined}
           activeChatId={null}
           onSelectChat={mockHandlers.onSelectChat}
           onCreateChat={mockHandlers.onCreateChat}

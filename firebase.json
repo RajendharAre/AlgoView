@@ -12,6 +12,34 @@
     "site": "algorithm-visualizer-b963c",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=()"
+          }
+        ]
+      },
+      {
+        "regex": "^/(?:[^_].*)?$",
+        "headers": [
+          {
+            "key": "X-Frame-Options",
+            "value": "SAMEORIGIN"
+          }
+        ]
+      }
+    ],
     "rewrites": [
       {
         "source": "/cf/sendVerificationEmail",
@@ -19,13 +47,8 @@
         "region": "us-central1"
       },
       {
-        "source": "/cf/sendEmail",
-        "function": "sendEmail",
-        "region": "us-central1"
-      },
-      {
-        "source": "/cf/sendWelcomeEmail",
-        "function": "sendWelcomeEmail",
+        "source": "/cf/verifyRegistrationCode",
+        "function": "verifyRegistrationCode",
         "region": "us-central1"
       },
       {
@@ -39,8 +62,23 @@
         "region": "us-central1"
       },
       {
+        "source": "/cf/verifyPasswordResetCode",
+        "function": "verifyPasswordResetCode",
+        "region": "us-central1"
+      },
+      {
         "source": "/cf/resetUserPassword",
         "function": "resetUserPassword",
+        "region": "us-central1"
+      },
+      {
+        "source": "/cf/geminiProxy",
+        "function": "geminiProxy",
+        "region": "us-central1"
+      },
+      {
+        "source": "/api/leetcode/**",
+        "function": "leetcodeProxy",
         "region": "us-central1"
       },
       {
@@ -53,12 +91,15 @@
     {
       "source": "functions",
       "codebase": "default",
-      "ignore": [
-        "node_modules",
-        ".git",
-        "firebase-debug.log",
-        "firebase-functions-debug.log"
-      ]
+      "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-functions-debug.log"]
     }
-  ]
+  ],
+  "emulators": {
+    "firestore": {
+      "port": 8085
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
 }

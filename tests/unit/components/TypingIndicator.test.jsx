@@ -54,7 +54,7 @@ describe('TypingIndicator Component', () => {
 
       const dots = screen.getAllByTestId('typing-dot')
 
-      dots.forEach((dot, index) => {
+      dots.forEach(dot => {
         // Each dot should have different animation delays
         expect(dot).toHaveClass('rounded-full')
         expect(dot).toHaveClass('bg-gray-400')
@@ -106,7 +106,7 @@ describe('TypingIndicator Component', () => {
     it('content area has proper styling', () => {
       render(<TypingIndicator />)
 
-      const contentArea = screen.getByText('AI is thinking...').closest('div')
+      const contentArea = screen.getByText('AI is thinking...').parentElement
       expect(contentArea).toHaveClass('flex-1', 'py-1')
     })
 

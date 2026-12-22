@@ -6,6 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { ChatInput } from '../../../src/pages/AI/components/ChatInput'
 import * as testUtils from '../../../tests/test-utils.jsx'
 
@@ -93,9 +94,21 @@ describe('ChatInput Component', () => {
 
   describe('Input Handling', () => {
     it('calls onChange when user types', async () => {
-      render(
-        <ChatInput value="" onChange={mockHandlers.onChange} onSubmit={mockHandlers.onSubmit} />
-      )
+      const ControlledInput = () => {
+        const [value, setValue] = useState('')
+        return (
+          <ChatInput
+            value={value}
+            onChange={e => {
+              mockHandlers.onChange(e)
+              setValue(e)
+            }}
+            onSubmit={mockHandlers.onSubmit}
+          />
+        )
+      }
+
+      render(<ControlledInput />)
 
       const textarea = screen.getByRole('textbox')
       await user.type(textarea, 'Hello World')
@@ -249,13 +262,25 @@ describe('ChatInput Component', () => {
   })
 
   describe('Auto-resize Functionality', () => {
-    it('textarea resizes based on content length', async () => {
-      render(
-        <ChatInput value="" onChange={mockHandlers.onChange} onSubmit={mockHandlers.onSubmit} />
+    const ControlledInput = () => {
+      const [value, setValue] = useState('')
+      return (
+        <ChatInput
+          value={value}
+          onChange={e => {
+            mockHandlers.onChange(e)
+            setValue(e)
+          }}
+          onSubmit={mockHandlers.onSubmit}
+        />
       )
+    }
+
+    it('textarea resizes based on content length', async () => {
+      render(<ControlledInput />)
 
       const textarea = screen.getByRole('textbox')
-      const initialHeight = textarea.style.height
+      Object.defineProperty(textarea, 'scrollHeight', { configurable: true, value: 90 })
 
       // Type a long message
       await user.type(
@@ -263,24 +288,20 @@ describe('ChatInput Component', () => {
         'This is a very long message that should cause the textarea to resize and accommodate multiple lines of content.'
       )
 
-      // Height should have changed
-      expect(textarea.style.height).not.toBe(initialHeight)
+      // Height should match the content height (capped by scrollHeight)
+      expect(textarea.style.height).toBe('90px')
     })
 
-    it('textarea has maximum height limit', async () => {
-      render(
-        <ChatInput value="" onChange={mockHandlers.onChange} onSubmit={mockHandlers.onSubmit} />
-      )
+    it('textarea has maximum height limit', () => {
+      render(<ControlledInput />)
 
       const textarea = screen.getByRole('textbox')
+      Object.defineProperty(textarea, 'scrollHeight', { configurable: true, value: 500 })
 
-      // Type a very long message
-      const longText = 'A'.repeat(500)
-      await user.type(textarea, longText)
+      fireEvent.change(textarea, { target: { value: 'A'.repeat(500) } })
 
-      // Should not exceed maximum height (120px)
-      const heightValue = parseInt(textarea.style.height)
-      expect(heightValue).toBeLessThanOrEqual(120)
+      // Should not exceed maximum height (200px)
+      expect(textarea.style.height).toBe('200px')
     })
   })
 
@@ -291,8 +312,9 @@ describe('ChatInput Component', () => {
       )
 
       const textarea = screen.getByRole('textbox')
-      expect(textarea).toHaveAttribute('aria-label', undefined)
-      expect(textarea).toHaveAttribute('role', 'textbox')
+      expect(textarea).not.toHaveAttribute('aria-label')
+      expect(textarea).toBeEnabled()
+      expect(textarea).toHaveAttribute('placeholder', 'Message AlgoView AI...')
     })
 
     it('send button has proper aria-label based on loading state', () => {
@@ -387,7 +409,7 @@ describe('ChatInput Component', () => {
       )
 
       const textarea = screen.getByRole('textbox')
-      expect(textarea).toHaveClass('opacity-70', 'cursor-not-allowed')
+      expect(textarea).toHaveClass('opacity-60', 'cursor-not-allowed')
     })
   })
 })

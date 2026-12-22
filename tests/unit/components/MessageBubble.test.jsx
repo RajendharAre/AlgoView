@@ -10,14 +10,17 @@ import * as testUtils from '../../../tests/test-utils.jsx'
 
 describe('MessageBubble Component', () => {
   let mockHandlers
+  let restoreClipboard
 
   beforeEach(() => {
     mockHandlers = testUtils.createMockHandlers()
+    restoreClipboard = testUtils.mockClipboard()
     testUtils.mockConsole()
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
+    restoreClipboard()
   })
 
   describe('Rendering', () => {
@@ -51,15 +54,15 @@ describe('MessageBubble Component', () => {
       render(<MessageBubble message={assistantMessage} onCopy={mockHandlers.onCopy} />)
 
       // Check for assistant-specific elements
-      const assistantBubble = screen.getByText('Hello, this is an AI response')
-      expect(assistantBubble).toBeInTheDocument()
+      const assistantBubble = screen.getByTestId('message-bubble')
+      expect(assistantBubble).toHaveTextContent('Hello, this is an AI response')
 
       // Check for assistant avatar
       const botIcon = screen.getByTestId('bot-icon')
       expect(botIcon).toBeInTheDocument()
     })
 
-    it('renders HTML content properly for assistant messages', () => {
+    it('renders HTML content as literal text for assistant messages', () => {
       const htmlMessage = {
         id: 'msg-3',
         role: 'assistant',
@@ -70,11 +73,14 @@ describe('MessageBubble Component', () => {
 
       render(<MessageBubble message={htmlMessage} onCopy={mockHandlers.onCopy} />)
 
-      // Check that HTML is rendered (not escaped)
-      expect(screen.getByText('Bold text')).toBeInTheDocument()
-      expect(screen.getByText('italic text')).toBeInTheDocument()
-      expect(screen.getByText('Item 1')).toBeInTheDocument()
-      expect(screen.getByText('Item 2')).toBeInTheDocument()
+      // HTML tags are displayed as literal text (not interpreted as rich HTML)
+      const assistantBubble = screen.getByTestId('message-bubble')
+      const text = assistantBubble.textContent
+      expect(text).toContain('<strong>')
+      expect(text).toContain('Bold text')
+      expect(text).toContain('italic text')
+      expect(text).toContain('Item 1')
+      expect(text).toContain('Item 2')
     })
 
     it('renders plain text for user messages', () => {
@@ -128,7 +134,7 @@ describe('MessageBubble Component', () => {
       expect(messageContainer).toHaveClass('justify-start')
     })
 
-    it('shows copy button only for assistant messages', () => {
+    it('shows copy button for assistant messages', () => {
       const assistantMessage = {
         id: 'msg-1',
         role: 'assistant',
@@ -139,7 +145,7 @@ describe('MessageBubble Component', () => {
       render(<MessageBubble message={assistantMessage} onCopy={mockHandlers.onCopy} />)
 
       // Copy button should be visible for assistant messages
-      const copyButton = screen.getByLabelText('Copy message')
+      const copyButton = screen.getByLabelText('Copy response')
       expect(copyButton).toBeInTheDocument()
     })
 
@@ -154,13 +160,13 @@ describe('MessageBubble Component', () => {
       render(<MessageBubble message={userMessage} onCopy={mockHandlers.onCopy} />)
 
       // Copy button should not be present for user messages
-      const copyButtons = screen.queryByLabelText('Copy message')
+      const copyButtons = screen.queryByLabelText('Copy response')
       expect(copyButtons).not.toBeInTheDocument()
     })
   })
 
   describe('Copy Functionality', () => {
-    it('calls onCopy with message content when copy button is clicked', () => {
+    it('copies message content when copy button is clicked', () => {
       const assistantMessage = {
         id: 'msg-1',
         role: 'assistant',
@@ -170,13 +176,13 @@ describe('MessageBubble Component', () => {
 
       render(<MessageBubble message={assistantMessage} onCopy={mockHandlers.onCopy} />)
 
-      const copyButton = screen.getByLabelText('Copy message')
+      const copyButton = screen.getByLabelText('Copy response')
       copyButton.click()
 
-      expect(mockHandlers.onCopy).toHaveBeenCalledWith('Message to copy')
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Message to copy')
     })
 
-    it('copy button is not displayed when onCopy is not provided', () => {
+    it('renders assistant copy button even when onCopy is not provided', () => {
       const assistantMessage = {
         id: 'msg-1',
         role: 'assistant',
@@ -186,8 +192,8 @@ describe('MessageBubble Component', () => {
 
       render(<MessageBubble message={assistantMessage} />)
 
-      const copyButtons = screen.queryByLabelText('Copy message')
-      expect(copyButtons).not.toBeInTheDocument()
+      const copyButton = screen.getByLabelText('Copy response')
+      expect(copyButton).toBeInTheDocument()
     })
   })
 
@@ -202,7 +208,7 @@ describe('MessageBubble Component', () => {
 
       render(<MessageBubble message={assistantMessage} onCopy={mockHandlers.onCopy} />)
 
-      const copyButton = screen.getByLabelText('Copy message')
+      const copyButton = screen.getByLabelText('Copy response')
       expect(copyButton).toBeInTheDocument()
     })
 
@@ -322,13 +328,11 @@ describe('MessageBubble Component', () => {
         createdAt: new Date(),
       }
 
-      const { container } = render(
-        <MessageBubble message={userMessage} onCopy={mockHandlers.onCopy} />
-      )
+      render(<MessageBubble message={userMessage} onCopy={mockHandlers.onCopy} />)
 
       // Check for user background color classes
-      const messageBubble = container.querySelector('.bg-blue-500')
-      expect(messageBubble).toBeInTheDocument()
+      const messageBubble = screen.getByTestId('message-bubble').querySelector('.rounded-2xl')
+      expect(messageBubble).toHaveClass('bg-[var(--bg-user-msg,#2b2f36)]')
     })
 
     it('handles timestamp display', () => {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+
 import {
   User,
   Mail,
@@ -131,13 +131,7 @@ const getGradientFromUid = uid => {
 
 const Profile = () => {
   const { user: authUser, loading: authLoading } = useAuth()
-  const {
-    profile,
-    loading: profileLoading,
-    error,
-    saveProfile,
-    getLeetCodeUsername,
-  } = useProfile(authUser?.uid)
+  const { profile, loading: profileLoading, error, saveProfile } = useProfile(authUser?.uid)
 
   const [isEditing, setIsEditing] = useState(false)
   const [newSkill, setNewSkill] = useState('')
@@ -243,67 +237,6 @@ const Profile = () => {
       e.preventDefault()
       handleAddSkill()
     }
-  }
-
-  const canonicalize = value => {
-    if (!value) return 'default'
-
-    const skillMap = {
-      // Programming Languages
-      javascript: 'javascript',
-      js: 'javascript',
-      typescript: 'typescript',
-      ts: 'typescript',
-      python: 'python',
-      py: 'python',
-      java: 'java',
-      'c++': 'cpp',
-      cpp: 'cpp',
-      cplusplus: 'cpp',
-
-      // Web
-      react: 'react',
-      reactjs: 'react',
-      vue: 'react',
-      angular: 'react',
-      node: 'nodejs',
-      'node.js': 'nodejs',
-      nodejs: 'nodejs',
-      express: 'nodejs',
-
-      // Markup/Styling
-      html: 'html',
-      html5: 'html',
-      css: 'css',
-      css3: 'css',
-      sass: 'css',
-      scss: 'css',
-      tailwind: 'css',
-      tailwindcss: 'css',
-
-      // Databases
-      sql: 'sql',
-      mongodb: 'mongodb',
-      mongo: 'mongodb',
-      postgresql: 'postgresql',
-      postgres: 'postgresql',
-      mysql: 'sql',
-
-      // Cloud & DevOps
-      aws: 'aws',
-      amazonwebservices: 'aws',
-      docker: 'docker',
-      kubernetes: 'kubernetes',
-      k8s: 'kubernetes',
-      git: 'git',
-      github: 'git',
-
-      // Default
-      default: 'default',
-    }
-
-    const lower = value.toLowerCase().trim().replace(/\s+/g, '')
-    return skillMap[lower] || 'default'
   }
 
   const renderSocialLink = (platform, icon, label, colorClass) => {

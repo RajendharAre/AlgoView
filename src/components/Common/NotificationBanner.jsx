@@ -7,9 +7,9 @@ const NotificationBanner = () => {
   const [allNotifications, setAllNotifications] = useState([])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [userId, setUserId] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [dismissedGlobalNotifications, setDismissedGlobalNotifications] = useState(
-    () => JSON.parse(localStorage.getItem('dismissedGlobalNotifications') || '[]')
+  const [, setLoading] = useState(true)
+  const [dismissedGlobalNotifications, setDismissedGlobalNotifications] = useState(() =>
+    JSON.parse(localStorage.getItem('dismissedGlobalNotifications') || '[]')
   )
   const unsubscribesRef = useRef([])
 
@@ -120,8 +120,9 @@ const NotificationBanner = () => {
             'Sample notification',
           ]
           return !placeholders.some(
-            p => n.title?.toLowerCase().includes(p.toLowerCase()) || 
-                 n.message?.toLowerCase().includes(p.toLowerCase())
+            p =>
+              n.title?.toLowerCase().includes(p.toLowerCase()) ||
+              n.message?.toLowerCase().includes(p.toLowerCase())
           )
         })
 
@@ -169,7 +170,7 @@ const NotificationBanner = () => {
         const dismissed = [...dismissedGlobalNotifications, notification.originalId]
         setDismissedGlobalNotifications(dismissed)
         localStorage.setItem('dismissedGlobalNotifications', JSON.stringify(dismissed))
-        
+
         // Move to next notification
         setCurrentIndex(0)
       }

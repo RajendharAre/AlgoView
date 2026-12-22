@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { Eye, EyeOff } from 'lucide-react'
 import ForgotPassword from './ForgotPassword'
 import { validateLogin } from '../../utils/validation'
 import { loginUser, loginWithGoogle, loginWithGitHub } from '../../store/slices/userSlice'
+import { motion } from 'framer-motion'
 
 const Login = ({ onSwitchToRegister }) => {
   const dispatch = useDispatch()
@@ -14,7 +15,7 @@ const Login = ({ onSwitchToRegister }) => {
   const { currentUser, loading, error } = useSelector(state => state.user)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [success, setSuccess] = useState('')
+  const [, setSuccess] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showForgotPassword, setShowForgotPassword] = useState(false)
 

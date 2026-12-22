@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import {
   Play,
   RotateCcw,
@@ -77,15 +77,11 @@ const BellmanFordVisualization = () => {
     mode,
     isRunning,
     speedIndex,
-    linkSource,
     svgRef,
     isRunningRef,
-    setNodes,
-    setEdges,
     setMode,
     setIsRunning,
     setSpeedIndex,
-    setLinkSource,
     handleCanvasClick,
     handleNodeClick: baseHandleNodeClick,
     resetGraph,

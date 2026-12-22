@@ -15,7 +15,7 @@ The application uses the following testing tools:
 
 ## Test Structure
 
-```
+````
 This file was removed during repository cleanup. Keep only the root README.md as documentation.
    - Check promise resolutions
 
@@ -29,9 +29,10 @@ This file was removed during repository cleanup. Keep only the root README.md as
 1. **Run specific tests**
    ```bash
    npm run test -- testNamePattern
-   ```
+````
 
 2. **Enable verbose logging**
+
    ```bash
    npm run test -- --verbose
    ```

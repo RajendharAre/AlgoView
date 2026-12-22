@@ -3,16 +3,13 @@ import {
   doc,
   addDoc,
   updateDoc,
-  getDocs,
   query,
-  where,
   orderBy,
   serverTimestamp,
   increment,
   getDoc,
   setDoc,
   deleteDoc,
-  getCountFromServer,
   onSnapshot,
 } from 'firebase/firestore'
 import { db } from '../lib/firebase'

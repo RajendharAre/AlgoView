@@ -2,21 +2,17 @@ import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { Provider } from 'react-redux'
+import { configureStore } from '@reduxjs/toolkit'
 import { BrowserRouter } from 'react-router-dom'
 import Login from './Login'
 
-// Create a mock store
-const mockStore = {
-  getState: () => ({
-    user: {
-      currentUser: null,
-      loading: false,
-      error: null,
+// A real store keeps getSnapshot stable; a hand-rolled mock re-renders forever.
+const createMockStore = () =>
+  configureStore({
+    reducer: {
+      user: (state = { currentUser: null, loading: false, error: null }) => state,
     },
-  }),
-  subscribe: vi.fn(),
-  dispatch: vi.fn(),
-}
+  })
 
 // Mock Firebase auth functions
 vi.mock('../../lib/firebase', () => ({
@@ -46,7 +42,7 @@ describe('Login Component', () => {
 
   const renderLogin = () => {
     return render(
-      <Provider store={mockStore}>
+      <Provider store={createMockStore()}>
         <BrowserRouter>
           <Login onSwitchToRegister={mockSwitchToRegister} />
         </BrowserRouter>
@@ -61,29 +57,26 @@ describe('Login Component', () => {
   it('renders the login form correctly', () => {
     renderLogin()
 
-    expect(screen.getByText('Welcome Back')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('your@email.com')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('••••••••')).toBeInTheDocument()
-    expect(screen.getByText('Sign In')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome Back' })).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('you@example.com')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Enter your password')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign In' })).toBeInTheDocument()
   })
 
-  it('calls onSwitchToRegister when Sign up link is clicked', () => {
+  it('calls onSwitchToRegister when the create-account button is clicked', () => {
     renderLogin()
 
-    const signUpLink = screen.getByText('Sign up')
-    fireEvent.click(signUpLink)
+    fireEvent.click(screen.getByRole('button', { name: 'Create one' }))
 
     expect(mockSwitchToRegister).toHaveBeenCalledTimes(1)
   })
 
-  it('shows forgot password form when Forgot Password link is clicked', () => {
+  it('shows the forgot password form when the link is clicked', () => {
     renderLogin()
 
-    const forgotPasswordLink = screen.getByText('Forgot Password?')
-    fireEvent.click(forgotPasswordLink)
+    fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
 
-    // This would normally show the ForgotPassword component
-    // We're just checking that the click handler works
-    expect(forgotPasswordLink).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Reset Password' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Welcome Back' })).not.toBeInTheDocument()
   })
 })

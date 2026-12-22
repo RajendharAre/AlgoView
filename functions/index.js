@@ -1,23 +1,59 @@
 import functions from 'firebase-functions'
 import admin from 'firebase-admin'
 import sgMail from '@sendgrid/mail'
+import { getSecret } from './config.js'
+import { setCors } from './cors.js'
+import { escapeHtml, isValidEmail } from './http.js'
+import {
+  RESET_CODE_TTL_MS,
+  checkSendCooldown,
+  findPendingReset,
+  generateResetCode,
+  hashCode,
+  markCodeSent,
+  resolveSendRequest,
+  validateResetCode,
+} from './passwordReset.js'
+import {
+  VERIFY_CODE_TTL_MS,
+  checkVerificationSendCooldown,
+  findPendingVerification,
+  generateVerificationCode,
+  markVerificationSent,
+  resolveVerificationSendRequest,
+  validateVerificationCode,
+} from './emailVerification.js'
+
+export { leetcodeProxy } from './leetcodeProxy.js'
+export { geminiProxy } from './geminiProxy.js'
 
 // Initialize Firebase Admin SDK (needed for password reset)
 admin.initializeApp()
 
-// Set CORS headers on every response
-function setCors(res) {
-  res.set('Access-Control-Allow-Origin', '*')
-  res.set('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  res.set('Access-Control-Allow-Headers', 'Content-Type')
-}
-
 // Initialize SendGrid later, not at module load time
 let sendgridKey = null
 
+// Per-email cooldown for the contact form (in-memory; best-effort)
+const contactSendCooldowns = new Map()
+const CONTACT_SEND_COOLDOWN_MS = 5 * 60 * 1000
+const MAX_TRACKED_CONTACTS = 1000
+const MAX_CONTACT_NAME_LENGTH = 100
+const MAX_CONTACT_MESSAGE_LENGTH = 5000
+
+function checkContactCooldown(email, now = Date.now()) {
+  const lastSent = contactSendCooldowns.get(email)
+  if (lastSent && now - lastSent < CONTACT_SEND_COOLDOWN_MS) {
+    return {
+      ok: false,
+      waitSeconds: Math.ceil((CONTACT_SEND_COOLDOWN_MS - (now - lastSent)) / 1000),
+    }
+  }
+  return { ok: true }
+}
+
 function ensureSendgridConfigured() {
   if (!sendgridKey) {
-    sendgridKey = functions.config().sendgrid?.api_key
+    sendgridKey = getSecret('SENDGRID_API_KEY', 'sendgrid')
     if (!sendgridKey) {
       console.error('SendGrid API key not configured!')
       throw new Error('SendGrid API key not configured')
@@ -27,126 +63,18 @@ function ensureSendgridConfigured() {
 }
 
 /**
- * Send email function
- * Endpoint: /sendEmail
- */
-export const sendEmail = functions.https.onRequest(async (req, res) => {
-  setCors(res)
-  if (req.method === 'OPTIONS') {
-    res.status(204).send('')
-    return
-  }
-  try {
-    ensureSendgridConfigured()
-    const { to, subject, text, html } = req.body
-
-    if (!to || !subject || (!text && !html)) {
-      res.status(400).json({
-        success: false,
-        error: 'Missing required fields: to, subject, and (text or html)',
-      })
-      return
-    }
-
-    const msg = {
-      to: to,
-      from: 'hello@algovieww.me',
-      subject: subject,
-      text: text,
-      html: html || text,
-    }
-
-    await sgMail.send(msg)
-
-    res.status(200).json({
-      success: true,
-      message: 'Email sent successfully!',
-      to: to,
-    })
-  } catch (error) {
-    console.error('SendGrid error:', error)
-    res.status(500).json({
-      success: false,
-      error: error.message || 'Failed to send email',
-    })
-  }
-})
-
-/**
- * Welcome email function
- * Sends welcome email to new user
- */
-export const sendWelcomeEmail = functions.https.onRequest(async (req, res) => {
-  setCors(res)
-  if (req.method === 'OPTIONS') {
-    res.status(204).send('')
-    return
-  }
-  try {
-    ensureSendgridConfigured()
-    const { email, name } = req.body
-
-    if (!email || !name) {
-      res.status(400).json({
-        success: false,
-        error: 'Missing required fields: email, name',
-      })
-      return
-    }
-
-    const msg = {
-      to: email,
-      from: 'hello@algovieww.me',
-      subject: `Welcome to AlgoView, ${name}!`,
-      html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h1>Welcome to AlgoView! 🚀</h1>
-            <p>Hi ${name},</p>
-            <p>Thank you for joining AlgoView. We're excited to have you on board!</p>
-            <p>Start exploring algorithms, DSA concepts, and interview preparation right now.</p>
-            <p>
-              <a href="https://algoview.me" style="background-color: #3b82f6; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
-                Go to AlgoView
-              </a>
-            </p>
-            <p>Happy learning!</p>
-            <p>
-              AlgoView Team<br>
-              <a href="https://algoview.me">algoview.me</a>
-            </p>
-          </div>
-        `,
-    }
-
-    await sgMail.send(msg)
-
-    res.status(200).json({
-      success: true,
-      message: 'Welcome email sent successfully!',
-      email: email,
-    })
-  } catch (error) {
-    console.error('SendGrid error:', error)
-    res.status(500).json({
-      success: false,
-      error: error.message || 'Failed to send welcome email',
-    })
-  }
-})
-
-/**
  * Contact form email function
  * Sends notification to admin when user submits contact form
  */
 export const sendContactEmail = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
   }
   try {
     ensureSendgridConfigured()
-    const { name, email, message } = req.body
+    const { name, email, message } = req.body || {}
 
     if (!name || !email || !message) {
       res.status(400).json({
@@ -156,6 +84,33 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
       return
     }
 
+    if (typeof name !== 'string' || name.length > MAX_CONTACT_NAME_LENGTH) {
+      res.status(400).json({ success: false, error: 'Name is too long.' })
+      return
+    }
+
+    if (typeof message !== 'string' || message.length > MAX_CONTACT_MESSAGE_LENGTH) {
+      res.status(400).json({ success: false, error: 'Message is too long.' })
+      return
+    }
+
+    if (!isValidEmail(email)) {
+      res.status(400).json({ success: false, error: 'Please enter a valid email address.' })
+      return
+    }
+
+    // Limit how often the same email can trigger contact emails
+    const cooldown = checkContactCooldown(email)
+    if (!cooldown.ok) {
+      res.status(429).json({
+        success: false,
+        error: `Please wait ${cooldown.waitSeconds}s before sending another message.`,
+      })
+      return
+    }
+    if (contactSendCooldowns.size >= MAX_TRACKED_CONTACTS) contactSendCooldowns.clear()
+    contactSendCooldowns.set(email, Date.now())
+
     // Send notification to admin
     const adminMsg = {
       to: 'arerajendhar33@gmail.com', // Your admin email
@@ -163,10 +118,10 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
       subject: `New Contact Form Submission from ${name}`,
       html: `
           <h2>New Contact Form Submission</h2>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
           <p><strong>Message:</strong></p>
-          <p>${message.replace(/\n/g, '<br>')}</p>
+          <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
         `,
     }
 
@@ -180,7 +135,7 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
       html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <h1>Thank You! 😌</h1>
-            <p>Hi ${name},</p>
+            <p>Hi ${escapeHtml(name)},</p>
             <p>We received your message and will get back to you soon.</p>
             <p>Best regards,<br>AlgoView Team</p>
           </div>
@@ -197,32 +152,104 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
     console.error('SendGrid error:', error)
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to send contact email',
+      error: 'Failed to send contact email',
     })
   }
 })
 
 /**
  * Send verification code email function
- * Sends 6-digit verification code to user during signup
+ * Generates the 6-digit code server-side, stores only its hash, and emails it.
+ * Endpoint: /sendVerificationEmail
+ * Body: { email, resend?: boolean }
  */
 export const sendVerificationEmail = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
   }
   try {
     ensureSendgridConfigured()
-    const { email, verificationCode } = req.body
+    const { email, resend = false } = req.body || {}
 
-    if (!email || !verificationCode) {
+    if (!isValidEmail(email)) {
       res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, verificationCode',
+        error: 'Please enter a valid email address.',
       })
       return
     }
+
+    // Block signup for emails that already have an account
+    try {
+      await admin.auth().getUserByEmail(email)
+      res.status(409).json({
+        success: false,
+        error: 'This email is already registered. Please sign in instead.',
+      })
+      return
+    } catch (error) {
+      if (error.code !== 'auth/user-not-found') {
+        throw error
+      }
+    }
+
+    // Lightweight per-email cooldown to limit verification-email spam
+    const cooldown = checkVerificationSendCooldown(email)
+    if (!cooldown.ok) {
+      res.status(429).json({
+        success: false,
+        error: `Please wait ${cooldown.waitSeconds}s before requesting a new code.`,
+      })
+      return
+    }
+
+    const db = admin.firestore()
+    const verifyDoc = await findPendingVerification(db, email)
+    const docData = verifyDoc ? verifyDoc.data() : null
+
+    const decision = resolveVerificationSendRequest(verifyDoc, docData, resend)
+    if (decision.action === 'alreadyActive') {
+      res.status(200).json({
+        success: true,
+        alreadyActive: true,
+        resendCount: docData?.resendCount || 0,
+      })
+      return
+    }
+    if (decision.action === 'blocked') {
+      res.status(429).json({ success: false, error: decision.message })
+      return
+    }
+    const resendCount = decision.resendCount
+
+    const verificationCode = generateVerificationCode()
+    const codeHash = hashCode(verificationCode)
+    const expiryTime = Date.now() + VERIFY_CODE_TTL_MS
+
+    if (verifyDoc) {
+      await verifyDoc.ref.update({
+        codeHash,
+        expiryTime,
+        attempts: 0,
+        resendCount,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      })
+    } else {
+      await db.collection('pendingVerifications').add({
+        email,
+        codeHash,
+        expiryTime,
+        attempts: 0,
+        used: false,
+        resendCount: 0,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      })
+    }
+
+    markVerificationSent(email)
 
     const msg = {
       to: email,
@@ -285,33 +312,195 @@ export const sendVerificationEmail = functions.https.onRequest(async (req, res) 
     console.error('SendGrid error:', error)
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to send verification email',
+      error: 'Failed to send verification email',
+    })
+  }
+})
+
+/**
+ * Complete email-verified registration
+ * Verifies the signup code server-side, then creates the account via the
+ * Admin SDK (emailVerified: true) so codes can never be forged client-side.
+ * Endpoint: /verifyRegistrationCode
+ * Body: { email, name, password, code }
+ */
+export const verifyRegistrationCode = functions.https.onRequest(async (req, res) => {
+  setCors(req, res)
+  if (req.method === 'OPTIONS') {
+    res.status(204).send('')
+    return
+  }
+  try {
+    const { email, name, password, code } = req.body || {}
+
+    if (!email || !name || !password || !code) {
+      res.status(400).json({
+        success: false,
+        error: 'Missing required fields: email, name, password, code',
+      })
+      return
+    }
+
+    if (!isValidEmail(email) || typeof name !== 'string' || name.length > MAX_CONTACT_NAME_LENGTH) {
+      res.status(400).json({ success: false, error: 'Please enter a valid name and email.' })
+      return
+    }
+
+    if (typeof password !== 'string' || password.length < 6) {
+      res.status(400).json({
+        success: false,
+        error: 'Password must be at least 6 characters long',
+      })
+      return
+    }
+
+    // Verify the signup code server-side before creating the account
+    const result = await validateVerificationCode(admin.firestore(), email, code)
+    if (!result.ok) {
+      res.status(result.status).json({ success: false, error: result.message })
+      return
+    }
+
+    // Create the auth user as verified (no separate email verification needed)
+    let userRecord
+    try {
+      userRecord = await admin.auth().createUser({
+        email,
+        password,
+        displayName: name,
+        emailVerified: true,
+      })
+    } catch (error) {
+      await result.doc.ref.delete()
+      if (error.code === 'auth/email-already-exists') {
+        res.status(409).json({
+          success: false,
+          error: 'This email is already registered. Please sign in instead.',
+        })
+        return
+      }
+      throw error
+    }
+
+    // Create the user profile document
+    await admin.firestore().doc(`users/${userRecord.uid}`).set({
+      uid: userRecord.uid,
+      name,
+      email,
+      emailVerified: true,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      lastLogin: admin.firestore.FieldValue.serverTimestamp(),
+      algorithmsCompleted: 0,
+      favoriteAlgorithms: [],
+    })
+
+    // Consume the code so it cannot be reused
+    await result.doc.ref.delete()
+
+    res.status(200).json({
+      success: true,
+      message: 'Account created successfully!',
+      uid: userRecord.uid,
+    })
+  } catch (error) {
+    console.error('Registration error:', error)
+    res.status(500).json({
+      success: false,
+      error: 'Failed to create account',
     })
   }
 })
 
 /**
  * Send password reset code email
- * Sends a 6-digit code to the user's email for password reset
+ * Generates the 6-digit code server-side, stores only its hash, and emails it.
  * Endpoint: /sendPasswordResetCode
+ * Body: { email, resend?: boolean }
  */
 export const sendPasswordResetCode = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
   }
   try {
     ensureSendgridConfigured()
-    const { email, resetCode } = req.body
+    const { email, resend = false } = req.body || {}
 
-    if (!email || !resetCode) {
+    if (!isValidEmail(email)) {
       res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, resetCode',
+        error: 'Please enter a valid email address.',
       })
       return
     }
+
+    // Lightweight per-email cooldown to limit reset-email spam
+    const cooldown = checkSendCooldown(email)
+    if (!cooldown.ok) {
+      res.status(429).json({
+        success: false,
+        error: `Please wait ${cooldown.waitSeconds}s before requesting a new code.`,
+      })
+      return
+    }
+
+    // Only send reset codes to registered accounts
+    try {
+      await admin.auth().getUserByEmail(email)
+    } catch (error) {
+      if (error.code === 'auth/user-not-found') {
+        res.status(404).json({
+          success: false,
+          error: 'No account found with this email address.',
+        })
+        return
+      }
+      throw error
+    }
+
+    const db = admin.firestore()
+    const resetDoc = await findPendingReset(db, email)
+    const docData = resetDoc ? resetDoc.data() : null
+
+    const decision = resolveSendRequest(resetDoc, docData, resend)
+    if (decision.action === 'alreadyActive') {
+      res.status(200).json({ success: true, alreadyActive: true })
+      return
+    }
+    if (decision.action === 'blocked') {
+      res.status(429).json({ success: false, error: decision.message })
+      return
+    }
+    const resendCount = decision.resendCount
+
+    const resetCode = generateResetCode()
+    const codeHash = hashCode(resetCode)
+    const expiryTime = Date.now() + RESET_CODE_TTL_MS
+
+    if (resetDoc) {
+      await resetDoc.ref.update({
+        codeHash,
+        expiryTime,
+        attempts: 0,
+        used: false,
+        resendCount,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      })
+    } else {
+      await db.collection('pendingPasswordResets').add({
+        email,
+        codeHash,
+        expiryTime,
+        attempts: 0,
+        used: false,
+        resendCount: 0,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      })
+    }
+
+    markCodeSent(email)
 
     const msg = {
       to: email,
@@ -359,40 +548,82 @@ export const sendPasswordResetCode = functions.https.onRequest(async (req, res) 
     res.status(200).json({
       success: true,
       message: 'Password reset code sent successfully!',
-      email: email,
     })
   } catch (error) {
     console.error('SendGrid error:', error)
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to send password reset email',
+      error: 'Failed to send password reset email',
+    })
+  }
+})
+
+/**
+ * Verify a password reset code
+ * Checks the code server-side against the stored hash before the user sets a new password.
+ * Endpoint: /verifyPasswordResetCode
+ * Body: { email, code }
+ */
+export const verifyPasswordResetCode = functions.https.onRequest(async (req, res) => {
+  setCors(req, res)
+  if (req.method === 'OPTIONS') {
+    res.status(204).send('')
+    return
+  }
+  try {
+    const { email, code } = req.body || {}
+
+    if (!isValidEmail(email) || !code) {
+      res.status(400).json({
+        success: false,
+        error: 'Missing required fields: email, code',
+      })
+      return
+    }
+
+    const result = await validateResetCode(admin.firestore(), email, code)
+    if (!result.ok) {
+      res.status(result.status).json({ success: false, error: result.message })
+      return
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Code verified successfully!',
+    })
+  } catch (error) {
+    console.error('Code verification error:', error)
+    res.status(500).json({
+      success: false,
+      error: 'Failed to verify reset code',
     })
   }
 })
 
 /**
  * Reset user password using Firebase Admin SDK
- * Called after the user successfully verifies the 6-digit code
+ * Requires the valid 6-digit code, which is verified server-side before the password is changed.
  * Endpoint: /resetUserPassword
+ * Body: { email, code, newPassword }
  */
 export const resetUserPassword = functions.https.onRequest(async (req, res) => {
-  setCors(res)
+  setCors(req, res)
   if (req.method === 'OPTIONS') {
     res.status(204).send('')
     return
   }
   try {
-    const { email, newPassword } = req.body
+    const { email, code, newPassword } = req.body || {}
 
-    if (!email || !newPassword) {
+    if (!email || !code || !newPassword) {
       res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, newPassword',
+        error: 'Missing required fields: email, code, newPassword',
       })
       return
     }
 
-    if (newPassword.length < 6) {
+    if (!isValidEmail(email) || typeof newPassword !== 'string' || newPassword.length < 6) {
       res.status(400).json({
         success: false,
         error: 'Password must be at least 6 characters long',
@@ -403,10 +634,20 @@ export const resetUserPassword = functions.https.onRequest(async (req, res) => {
     // Look up the user by email
     const userRecord = await admin.auth().getUserByEmail(email)
 
+    // Verify the reset code server-side before changing anything
+    const result = await validateResetCode(admin.firestore(), email, code)
+    if (!result.ok) {
+      res.status(result.status).json({ success: false, error: result.message })
+      return
+    }
+
     // Update the password
     await admin.auth().updateUser(userRecord.uid, {
       password: newPassword,
     })
+
+    // Consume the reset record so the code cannot be reused
+    await result.resetDoc.ref.delete()
 
     res.status(200).json({
       success: true,
@@ -422,7 +663,7 @@ export const resetUserPassword = functions.https.onRequest(async (req, res) => {
     } else {
       res.status(500).json({
         success: false,
-        error: error.message || 'Failed to reset password',
+        error: 'Failed to reset password',
       })
     }
   }

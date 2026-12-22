@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+
 import { Search, BookOpen, FileText, Link as LinkIcon, Download, Bookmark } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const References = () => {
   const [searchTerm, setSearchTerm] = useState('')

@@ -3,6 +3,19 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useSelector } from 'react-redux'
 import { Calendar, Clock, Zap, CheckCircle, Loader, AlertCircle } from 'lucide-react'
 import { APP_COLORS, APP_SHADOWS } from '../constants/sitePalette'
+import { apiUrl } from '../lib/api'
+import { auth } from '../lib/firebase'
+
+// Every interview endpoint verifies the caller's Firebase ID token.
+const interviewFetch = async (path, options = {}) => {
+  const token = await auth.currentUser?.getIdToken()
+  return fetch(apiUrl(path), {
+    ...options,
+    headers: { ...options.headers, Authorization: `Bearer ${token}` },
+  })
+}
+
+const POLL_INTERVAL_MS = 5000
 
 const COLORS = APP_COLORS
 const SHADOWS = APP_SHADOWS
@@ -70,10 +83,12 @@ const Interview = () => {
     if (status === 'waiting' && sessionId) {
       pollInterval = setInterval(async () => {
         try {
-          const response = await fetch(`/api/interview/${sessionId}`)
+          const response = await interviewFetch(`/api/interview/${sessionId}`)
           const data = await response.json()
 
-          if (data.success && data.session.status === 'accepted') {
+          if (data.success && data.session.status === 'expired') {
+            setStatus('timeout')
+          } else if (data.success && data.session.status === 'accepted') {
             setMeetLink(data.session.meetLink)
             setStatus('ready')
             clearInterval(pollInterval)
@@ -81,7 +96,7 @@ const Interview = () => {
         } catch (err) {
           console.error('Error polling session:', err)
         }
-      }, 2000) // Poll every 2 seconds
+      }, POLL_INTERVAL_MS)
     }
     return () => clearInterval(pollInterval)
   }, [status, sessionId])
@@ -109,46 +124,28 @@ const Interview = () => {
     setError('')
 
     try {
-      console.log('🎯 Sending interview request with data:', {
-        userId: currentUser.uid,
-        userName: currentUser.displayName || 'User',
-        userEmail: currentUser.email,
-        topic: formData.topic,
-        difficulty: formData.difficulty,
-        duration: formData.duration,
-      })
-
       // Send interview request to server
-      const response = await fetch('/api/interview/request', {
+      const response = await interviewFetch('/api/interview/request', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          userId: currentUser.uid,
-          userName: currentUser.displayName || 'User',
-          userEmail: currentUser.email,
           topic: formData.topic,
           difficulty: formData.difficulty,
           duration: formData.duration,
         }),
       })
 
-      console.log('📊 Response status:', response.status, response.statusText)
-
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
         console.error('❌ Response error:', errorData)
-        throw new Error(
-          errorData.message || `Server error: ${response.status}`
-        )
+        throw new Error(errorData.message || `Server error: ${response.status}`)
       }
 
       const data = await response.json()
-      console.log('✅ Interview request successful:', data)
-      
+
       setSessionId(data.sessionId)
-      setMeetLink(data.meetLink)
       setStatus('waiting')
       setTimeLeft(300) // Reset timer
     } catch (err) {
@@ -595,7 +592,6 @@ const Interview = () => {
         <textarea
           value={reviewData.feedback}
           onChange={e => {
-            console.log('📝 Feedback update:', e.target.value)
             setReviewData({ ...reviewData, feedback: e.target.value })
           }}
           placeholder="Tell us about your interview experience, strengths shown, areas to improve, etc."
@@ -656,8 +652,12 @@ const Interview = () => {
             borderColor: COLORS.border.light,
             opacity: reviewSubmitting ? 0.6 : 1,
           }}
-          onMouseEnter={e => !reviewSubmitting && (e.currentTarget.style.backgroundColor = COLORS.bg.secondary)}
-          onMouseLeave={e => !reviewSubmitting && (e.currentTarget.style.backgroundColor = 'transparent')}
+          onMouseEnter={e =>
+            !reviewSubmitting && (e.currentTarget.style.backgroundColor = COLORS.bg.secondary)
+          }
+          onMouseLeave={e =>
+            !reviewSubmitting && (e.currentTarget.style.backgroundColor = 'transparent')
+          }
         >
           Skip
         </button>
@@ -671,16 +671,16 @@ const Interview = () => {
       setReviewSubmitting(true)
       setError('')
 
+      if (!auth.currentUser) {
+        throw new Error('Please sign in again to submit your review.')
+      }
+
       const requestPayload = {
-        userId: currentUser.uid,
         rating: reviewData.rating,
         feedback: reviewData.feedback,
       }
 
-      console.log('📝 Submitting review for session:', sessionId)
-      console.log('📤 Request payload:', requestPayload)
-
-      const response = await fetch(`/api/interview/${sessionId}/review`, {
+      const response = await interviewFetch(`/api/interview/${sessionId}/review`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -688,21 +688,17 @@ const Interview = () => {
         body: JSON.stringify(requestPayload),
       })
 
-      console.log('📊 Response status:', response.status, response.statusText)
-
       const data = await response.json()
-      console.log('📥 Response data:', data)
 
       if (!response.ok) {
         console.error('❌ Server error:', data)
         throw new Error(data.message || `Server error: ${response.status}`)
       }
 
-      console.log('✅ Review submitted successfully to Firebase!')
-      console.log('✅ Review ID:', data.reviewId)
-
       // Show success message and reset
-      alert(`Thank you for your review! 🙏\n\nYour feedback helps us improve our interview process.\n\nReview saved with ID: ${data.reviewId}`)
+      alert(
+        `Thank you for your review! 🙏\n\nYour feedback helps us improve our interview process.\n\nReview saved with ID: ${data.reviewId}`
+      )
       setSelectedType(null)
       setStatus('selection')
       setTimeLeft(300)
@@ -788,7 +784,7 @@ const Interview = () => {
           <CheckCircle className="h-5 w-5" />
           Start Interview
         </a>
-        
+
         <button
           onClick={() => {
             setStatus('review')

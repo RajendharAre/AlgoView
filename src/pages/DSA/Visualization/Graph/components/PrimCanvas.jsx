@@ -16,7 +16,6 @@ const PrimCanvas = React.forwardRef(
       costs,
       startNodeId,
       linkSource,
-      isRunning,
       onCanvasClick,
       onNodeClick,
     },

@@ -1,24 +1,16 @@
 import { useState } from 'react'
 import {
-  createUserWithEmailAndPassword,
-  updateProfile,
   GoogleAuthProvider,
   GithubAuthProvider,
   signInWithPopup,
+  signInWithEmailAndPassword,
   fetchSignInMethodsForEmail,
 } from 'firebase/auth'
 import { auth, db } from '../../lib/firebase'
-import { doc, setDoc, deleteDoc, query, collection, where, getDocs } from 'firebase/firestore'
-import { motion, AnimatePresence } from 'framer-motion'
+import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Eye, EyeOff } from 'lucide-react'
 import { validateRegister } from '../../utils/validation'
-import {
-  generateVerificationCode,
-  hashVerificationCode,
-  verifyCodeHash,
-  isCodeExpired,
-  getCodeExpiryTime,
-} from '../../utils/verificationUtils'
 import VerificationScreen from './VerificationScreen'
 
 /**
@@ -95,15 +87,13 @@ const Register = ({ onSwitchToLogin }) => {
   }
 
   /**
-   * Step 1: Check existence → Create Pending Record → Send Code
+   * Step 1: Check existence → Server sends Code
    *
    * Flow:
    *   1. Validate form inputs
    *   2. Check Firebase Auth — block if email already registered
-   *   3. Check Firestore pendingVerifications — if non-expired exists, resume
-   *   4. Clean up any expired records, then create a fresh pending record
-   *   5. Send 6-digit code via Cloud Function
-   *   6. Show verification UI
+   *   3. Ask the server to generate, store, and email the 6-digit code
+   *   4. Show verification UI
    */
   const handleRegister = async e => {
     e.preventDefault()
@@ -125,68 +115,43 @@ const Register = ({ onSwitchToLogin }) => {
         return
       }
 
-      // ── Step 2: Check for existing pending verification in Firestore ──
-      const pendingQuery = query(
-        collection(db, 'pendingVerifications'),
-        where('email', '==', formData.email)
-      )
-      const pendingDocs = await getDocs(pendingQuery)
-
-      if (!pendingDocs.empty) {
-        const pendingData = pendingDocs.docs[0].data()
-
-        if (!isCodeExpired(pendingData.expiryTime)) {
-          // Active verification exists — resume without sending a duplicate email
-          setVerificationEmail(formData.email)
-          setVerificationStep(true)
-          setResendAttempts(pendingData.resendCount || 0)
-          setSuccess(
-            'A verification code was already sent to this email. Please check your inbox or request a new code.'
-          )
-          setLoading(false)
-          return
-        }
-
-        // Expired — clean up stale records before proceeding
-        const deletePromises = pendingDocs.docs.map(d =>
-          deleteDoc(doc(db, 'pendingVerifications', d.id))
-        )
-        await Promise.all(deletePromises)
-      }
-
-      // ── Step 3: Generate verification code ──
-      const verificationCode = generateVerificationCode()
-      const codeHash = hashVerificationCode(verificationCode)
-      const expiryTime = getCodeExpiryTime(10) // 10 minutes
-
-      // ── Step 4: Create pending verification record in Firestore ──
-      // NOTE: Password & name are kept in component state only — never stored in Firestore
-      const pendingVerificationId = `${formData.email}_${Date.now()}`
-      await setDoc(doc(db, 'pendingVerifications', pendingVerificationId), {
-        email: formData.email,
-        codeHash: codeHash,
-        expiryTime: expiryTime,
-        createdAt: new Date(),
-        used: false,
-        resendCount: 0,
-        attempts: 0,
-      })
-
-      // ── Step 5: Send verification email via Cloud Function ──
+      // ── Step 2: Ask the server to generate, store, and email the code ──
       const response = await fetch('/cf/sendVerificationEmail', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: formData.email,
-          verificationCode: verificationCode,
-        }),
+        body: JSON.stringify({ email: formData.email }),
       })
+      const data = await response.json()
 
-      if (!response.ok) {
-        throw new Error('Failed to send verification email. Please try again.')
+      if (response.status === 409) {
+        setError(data.error || 'This email is already registered. Please sign in instead.')
+        setLoading(false)
+        return
       }
 
-      // ── Step 6: Transition to verification screen ──
+      if (response.status === 429) {
+        setError(data.error || 'Too many requests. Please wait a moment and try again.')
+        setLoading(false)
+        return
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send verification code. Please try again.')
+      }
+
+      // Active code already pending — resume the verification screen
+      if (data.alreadyActive) {
+        setVerificationEmail(formData.email)
+        setVerificationStep(true)
+        setResendAttempts(data.resendCount || 0)
+        setSuccess(
+          'A verification code was already sent to this email. Please check your inbox or request a new code.'
+        )
+        setLoading(false)
+        return
+      }
+
+      // ── Step 3: Transition to verification screen ──
       setVerificationEmail(formData.email)
       setVerificationStep(true)
       setResendAttempts(0)
@@ -200,7 +165,7 @@ const Register = ({ onSwitchToLogin }) => {
   }
 
   /**
-   * Step 2: Verify Code & Create Auth User
+   * Step 2: Verify Code & Create Auth User (server-side)
    */
   const handleVerifyCode = async verificationCode => {
     setLoading(true)
@@ -208,70 +173,33 @@ const Register = ({ onSwitchToLogin }) => {
     setSuccess('')
 
     try {
-      // Find pending verification record
-      const verificationsRef = collection(db, 'pendingVerifications')
-      const q = query(verificationsRef, where('email', '==', verificationEmail))
-      const querySnapshot = await getDocs(q)
-
-      if (querySnapshot.empty) {
-        throw new Error('Verification record not found. Please sign up again.')
-      }
-
-      const pendingDoc = querySnapshot.docs[0]
-      const pendingData = pendingDoc.data()
-
-      // Check if code has expired
-      if (isCodeExpired(pendingData.expiryTime)) {
-        throw new Error('Verification code has expired. Please sign up again.')
-      }
-
-      // Verify code hash
-      if (!verifyCodeHash(verificationCode, pendingData.codeHash)) {
-        // Increment failed attempts
-        const updatedAttempts = (pendingData.attempts || 0) + 1
-        await setDoc(
-          doc(db, 'pendingVerifications', pendingDoc.id),
-          { attempts: updatedAttempts },
-          { merge: true }
-        )
-
-        // Lock after 5 failed attempts
-        if (updatedAttempts >= 5) {
-          await deleteDoc(doc(db, 'pendingVerifications', pendingDoc.id))
-          throw new Error('Too many failed attempts. Please sign up again.')
-        }
-
-        throw new Error(`Invalid code. ${5 - updatedAttempts} attempts remaining.`)
-      }
-
-      // Code verified! Create Firebase Auth user
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        formData.email,
-        formData.password
-      )
-
-      // Update user profile
-      await updateProfile(userCredential.user, {
-        displayName: formData.name,
+      // Verify the code and create the account via the Admin SDK.
+      // The code is checked server-side; the client never sees stored hashes.
+      const response = await fetch('/cf/verifyRegistrationCode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: verificationEmail,
+          name: formData.name,
+          password: formData.password,
+          code: verificationCode,
+        }),
       })
+      const data = await response.json()
 
-      // Create user document in Firestore
-      await setDoc(doc(db, 'users', userCredential.user.uid), {
-        uid: userCredential.user.uid,
-        name: formData.name,
-        email: formData.email,
-        emailVerified: true,
-        createdAt: new Date(),
-        lastLogin: new Date(),
-        algorithmsCompleted: 0,
-        favoriteAlgorithms: [],
-      })
+      if (response.status === 409) {
+        setError(data.error || 'This email is already registered. Please sign in instead.')
+        setLoading(false)
+        return
+      }
 
-      // Delete pending verification record
-      await deleteDoc(doc(db, 'pendingVerifications', pendingDoc.id))
+      if (!response.ok) {
+        throw new Error(data.error || 'Verification failed. Please try again.')
+      }
 
-      console.log('User registered and verified successfully:', userCredential.user)
+      // Sign the new user in so the app picks them up as before
+      await signInWithEmailAndPassword(auth, formData.email, formData.password)
+
       setSuccess('Email verified successfully! Welcome to AlgoView.')
       setVerificationStep(false)
     } catch (error) {
@@ -295,46 +223,16 @@ const Register = ({ onSwitchToLogin }) => {
         throw new Error('Maximum resend attempts reached. Please sign up again.')
       }
 
-      // Generate new code
-      const verificationCode = generateVerificationCode()
-      const codeHash = hashVerificationCode(verificationCode)
-      const expiryTime = getCodeExpiryTime(10)
-
-      // Find and update pending verification record
-      const verificationsRef = collection(db, 'pendingVerifications')
-      const q = query(verificationsRef, where('email', '==', verificationEmail))
-      const querySnapshot = await getDocs(q)
-
-      if (querySnapshot.empty) {
-        throw new Error('Verification record not found. Please sign up again.')
-      }
-
-      const pendingDoc = querySnapshot.docs[0]
-
-      // Update with new code
-      await setDoc(
-        doc(db, 'pendingVerifications', pendingDoc.id),
-        {
-          codeHash: codeHash,
-          expiryTime: expiryTime,
-          resendCount: (pendingDoc.data().resendCount || 0) + 1,
-          attempts: 0, // Reset attempts on resend
-        },
-        { merge: true }
-      )
-
-      // Send new verification email
+      // Ask the server to generate a fresh code and email it
       const response = await fetch('/cf/sendVerificationEmail', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: verificationEmail,
-          verificationCode: verificationCode,
-        }),
+        body: JSON.stringify({ email: verificationEmail, resend: true }),
       })
+      const data = await response.json()
 
       if (!response.ok) {
-        throw new Error('Failed to resend verification email')
+        throw new Error(data.error || 'Failed to resend verification email')
       }
 
       setResendAttempts(prev => prev + 1)
@@ -371,20 +269,25 @@ const Register = ({ onSwitchToLogin }) => {
 
     try {
       const result = await signInWithPopup(auth, provider)
-      console.log('Social login successful:', result.user)
 
-      // Create user document in Firestore for social login users
+      // This button also signs in people who already have an account, so only
+      // a brand-new profile gets the starting values.
+      const { user } = result
+      const userRef = doc(db, 'users', user.uid)
+      const isNewProfile = !(await getDoc(userRef)).exists()
       await setDoc(
-        doc(db, 'users', result.user.uid),
+        userRef,
         {
-          uid: result.user.uid,
-          name: result.user.displayName || result.user.email.split('@')[0],
-          email: result.user.email,
-          emailVerified: result.user.emailVerified || true,
-          createdAt: new Date(),
+          uid: user.uid,
+          email: user.email,
+          emailVerified: user.emailVerified,
           lastLogin: new Date(),
-          algorithmsCompleted: 0,
-          favoriteAlgorithms: [],
+          ...(isNewProfile && {
+            name: user.displayName || user.email?.split('@')[0] || 'User',
+            createdAt: new Date(),
+            algorithmsCompleted: 0,
+            favoriteAlgorithms: [],
+          }),
         },
         { merge: true }
       )

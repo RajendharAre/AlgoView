@@ -1,12 +1,26 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { BrowserRouter } from 'react-router-dom'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import MainApp from '../../../src/components/MainApp'
 
-// Mock the Navbar component
-vi.mock('../../../src/components/Layout/Navbar', () => ({
-  __esModule: true,
+vi.mock('../../../src/components/Common/Navbar', () => ({
   default: () => <div data-testid="navbar">Navbar Component</div>,
+}))
+
+vi.mock('../../../src/components/Common/Footer', () => ({
+  default: () => <div data-testid="footer">Footer Component</div>,
+}))
+
+vi.mock('../../../src/components/Common/NotificationBanner', () => ({
+  default: () => null,
+}))
+
+vi.mock('../../../src/components/Analytics/PageTracker', () => ({
+  PageTracker: () => null,
+}))
+
+vi.mock('../../../src/components/Common/SchemaMarkup', () => ({
+  default: () => null,
 }))
 
 // Mock framer-motion
@@ -17,42 +31,30 @@ vi.mock('framer-motion', () => ({
   AnimatePresence: ({ children }) => <div>{children}</div>,
 }))
 
+const renderMainApp = () =>
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <Routes>
+        <Route path="/" element={<MainApp />}>
+          <Route index element={<div>Child route content</div>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  )
+
 describe('MainApp Component', () => {
-  it('renders MainApp with Navbar and main content area', () => {
-    render(
-      <BrowserRouter>
-        <MainApp />
-      </BrowserRouter>
-    )
+  it('renders MainApp with Navbar, child route and footer', () => {
+    const { container } = renderMainApp()
 
-    // Check if Navbar is rendered
     expect(screen.getByTestId('navbar')).toBeInTheDocument()
-
-    // Check if main content area is rendered
-    expect(screen.getByText('Algorithm Visualizer')).toBeInTheDocument()
-  })
-
-  it('applies correct CSS classes for layout', () => {
-    render(
-      <BrowserRouter>
-        <MainApp />
-      </BrowserRouter>
-    )
-
-    // Check if the main app container has the correct classes
-    const mainApp = screen.getByText('Algorithm Visualizer').closest('div')
-    expect(mainApp).toHaveClass('flex', 'flex-col', 'min-h-screen', 'bg-gray-50')
+    expect(screen.getByText('Child route content')).toBeInTheDocument()
+    expect(screen.getByTestId('footer')).toBeInTheDocument()
+    expect(container.firstChild).toHaveClass('flex', 'flex-col', 'min-h-screen', 'bg-gray-50')
   })
 
   it('applies padding to main content area', () => {
-    render(
-      <BrowserRouter>
-        <MainApp />
-      </BrowserRouter>
-    )
+    renderMainApp()
 
-    // Check if main content has top padding to account for fixed navbar
-    const mainContent = screen.getByText('Algorithm Visualizer').closest('main')
-    expect(mainContent).toHaveClass('flex-1', 'pt-16')
+    expect(screen.getByRole('main')).toHaveClass('flex-1', 'pt-16')
   })
 })

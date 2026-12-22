@@ -28,7 +28,6 @@ const PrimSidebar = memo(
     onSpeedChange,
     onModeChange,
     onRunAlgorithm,
-    onReset,
     onSample,
     onClear,
     currentStep,
@@ -37,7 +36,6 @@ const PrimSidebar = memo(
     costs,
     parent,
     activeNode,
-    startNodeId,
     nodes,
     edges,
   }) => {

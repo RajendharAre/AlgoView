@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { FaArrowLeft } from 'react-icons/fa'
 import {
   documentationConfig,
@@ -11,6 +11,7 @@ import {
 import DocumentationFilters from './components/DocumentationFilters'
 import DocumentationList from './components/DocumentationList'
 import DocumentationViewer from './components/DocumentationViewer'
+import { motion } from 'framer-motion'
 
 // Semantic color tokens from grayscale palette
 const COLORS = {

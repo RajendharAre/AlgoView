@@ -1,5 +1,4 @@
 import React from 'react'
-import { useParams } from 'react-router-dom'
 import SortingVisualization from '../../../../components/Visualisation/SortingVisualization'
 import { selectionSort, selectionSortInfo } from '../../../../algorithms/Sorting/selectionSort'
 
@@ -8,8 +7,6 @@ import { selectionSort, selectionSortInfo } from '../../../../algorithms/Sorting
  * Dedicated page for selection sort algorithm visualization
  */
 const SelectionSortVisualization = () => {
-  const { algorithmId } = useParams()
-
   // Custom color palette for Selection Sort (using the snow to carbon theme from original)
   const selectionSortColors = {
     unsorted: '#ced4daff',
@@ -27,9 +24,7 @@ const SelectionSortVisualization = () => {
         customColors={selectionSortColors}
         allowUserInput={true}
         complexityInfo={selectionSortInfo.complexity}
-        onComplete={results => {
-          console.log('Selection Sort completed:', results)
-        }}
+        onComplete={() => {}}
       />
     </div>
   )

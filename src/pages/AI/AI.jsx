@@ -59,13 +59,10 @@ export default function AI() {
 
     try {
       // Step 1: Send user message (optimistic update handled by hook)
-      console.log('📤 User message:', userMessage)
       await sendFirebaseMessage('user', userMessage)
 
       // Step 2: Generate AI response with proper prompting
-      console.log('🤖 Generating AI response...')
       const aiResponse = await generateResponse(userMessage)
-      console.log('✅ AI response generated')
 
       // Step 3: Send AI response (optimistic update handled by hook)
       await sendFirebaseMessage('assistant', aiResponse)
@@ -74,11 +71,10 @@ export default function AI() {
 
       // Send a helpful error message
       const errorMessage = `I encountered an error while processing your request. This might be because:
-- The Gemini API key is not configured (add VITE_GEMINI_API_KEY to .env)
+- The AI assistant service is temporarily unavailable
 - There's a network connectivity issue
-- The API service is temporarily unavailable
 
-Please try again, or make sure your API key is properly configured for better responses.`
+Please try again in a moment.`
       try {
         await sendFirebaseMessage('assistant', errorMessage)
       } catch (sendError) {

@@ -1,14 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+
 import { Play, Pause, RotateCcw, Settings, Code, Terminal } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const DSAProblemPractice = () => {
   const { problemId } = useParams()
   const [code, setCode] = useState('// Write your solution here\nfunction solution() {\n  \n}')
   const [isRunning, setIsRunning] = useState(false)
   const [output, setOutput] = useState('')
-  const [timeLimit, setTimeLimit] = useState(1000)
+  const [timeLimit] = useState(1000)
 
   // Mock problem data
   const problem = {

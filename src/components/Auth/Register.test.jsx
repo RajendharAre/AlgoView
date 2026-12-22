@@ -2,21 +2,24 @@ import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { Provider } from 'react-redux'
+import { configureStore } from '@reduxjs/toolkit'
 import { BrowserRouter } from 'react-router-dom'
 import Register from './Register'
 
-// Create a mock store
-const mockStore = {
-  getState: () => ({
-    user: {
-      currentUser: null,
-      loading: false,
-      error: null,
+const createMockStore = () =>
+  configureStore({
+    reducer: {
+      user: (state = { currentUser: null, loading: false, error: null }) => state,
     },
-  }),
-  subscribe: vi.fn(),
-  dispatch: vi.fn(),
-}
+  })
+
+// Register renders AnimatePresence, so the mock must provide it.
+vi.mock('framer-motion', () => ({
+  motion: {
+    div: ({ children, ...props }) => <div {...props}>{children}</div>,
+  },
+  AnimatePresence: ({ children }) => <div>{children}</div>,
+}))
 
 // Mock Firebase functions
 vi.mock('../../lib/firebase', () => ({
@@ -49,7 +52,7 @@ describe('Register Component', () => {
 
   const renderRegister = () => {
     return render(
-      <Provider store={mockStore}>
+      <Provider store={createMockStore()}>
         <BrowserRouter>
           <Register onSwitchToLogin={mockSwitchToLogin} />
         </BrowserRouter>
@@ -64,18 +67,18 @@ describe('Register Component', () => {
   it('renders the register form correctly', () => {
     renderRegister()
 
-    expect(screen.getByText('Create Account')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Enter your full name')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('your@email.com')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Create a password (min. 6 characters)')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Create Account' })).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('John Doe')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('you@example.com')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Min. 6 characters')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Confirm your password')).toBeInTheDocument()
-    expect(screen.getByText('Create Account')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create Account' })).toBeInTheDocument()
   })
 
-  it('calls onSwitchToLogin when Sign in here link is clicked', () => {
+  it('calls onSwitchToLogin when Sign in link is clicked', () => {
     renderRegister()
 
-    const signInLink = screen.getByText('Sign in here')
+    const signInLink = screen.getByText('Sign in')
     fireEvent.click(signInLink)
 
     expect(mockSwitchToLogin).toHaveBeenCalledTimes(1)

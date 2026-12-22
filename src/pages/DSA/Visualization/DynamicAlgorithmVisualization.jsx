@@ -122,9 +122,7 @@ const DynamicAlgorithmVisualization = () => {
           algorithmName={algorithmData.name}
           customColors={getDefaultColors(algorithmData.category)}
           allowUserInput={true}
-          onComplete={results => {
-            console.log(`${algorithmData.name} completed:`, results)
-          }}
+          onComplete={() => {}}
         />
       </div>
     )

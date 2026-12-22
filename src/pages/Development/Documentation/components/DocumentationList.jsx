@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react'
-import { motion } from 'framer-motion'
+
 import DocumentationRow from './DocumentationRow'
+import { motion } from 'framer-motion'
 
 /**
  * DocumentationList Component

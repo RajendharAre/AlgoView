@@ -95,19 +95,6 @@ const NewIdea = () => {
     setLoading(false)
   }
 
-  const addTag = tag => {
-    const currentTags = formData.tags
-      .split(',')
-      .map(t => t.trim())
-      .filter(t => t)
-    if (!currentTags.includes(tag) && tag.trim()) {
-      setFormData(prev => ({
-        ...prev,
-        tags: [...currentTags, tag.trim()].join(', '),
-      }))
-    }
-  }
-
   const removeTag = tagToRemove => {
     const currentTags = formData.tags
       .split(',')

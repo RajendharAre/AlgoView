@@ -1,14 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { useSelector, useDispatch } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { addNotification } from '../store/slices/uiSlice'
 import { useAuth } from '../hooks/useAuth'
-import {
-  getIdeasListener,
-  likeIdea,
-  checkUserLike,
-  getUserLikesListener,
-} from '../services/ideasService'
+import { getIdeasListener, likeIdea, getUserLikesListener } from '../services/ideasService'
 import {
   Lightbulb,
   Plus,
@@ -39,7 +34,7 @@ const Ideas = () => {
   // Set up real-time listener for ideas and user likes
   useEffect(() => {
     let ideasUnsubscribe
-    let refreshUserLikes
+    let refreshUserLikes = null
 
     const fetchIdeas = async () => {
       setLoading(true)
@@ -69,6 +64,9 @@ const Ideas = () => {
     return () => {
       if (ideasUnsubscribe) {
         ideasUnsubscribe()
+      }
+      if (refreshUserLikes) {
+        refreshUserLikes()
       }
     }
   }, [user])
