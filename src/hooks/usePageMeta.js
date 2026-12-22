@@ -6,7 +6,19 @@
 
 import { useEffect } from 'react'
 
-export const usePageMeta = (title, description, keywords, canonical = null) => {
+/**
+ * Accepts either positional arguments or a single options object:
+ * usePageMeta('Title', 'Description', 'keywords') or
+ * usePageMeta({ title, description, keywords, canonical }).
+ */
+export const usePageMeta = (titleOrOptions, ...rest) => {
+  const options =
+    titleOrOptions && typeof titleOrOptions === 'object'
+      ? titleOrOptions
+      : { title: titleOrOptions, description: rest[0], keywords: rest[1], canonical: rest[2] }
+  const { title, description, canonical = null } = options
+  const keywords = Array.isArray(options.keywords) ? options.keywords.join(', ') : options.keywords
+
   useEffect(() => {
     // Update document title
     document.title = title || 'AlgoView – Interactive Algorithm Visualizer'

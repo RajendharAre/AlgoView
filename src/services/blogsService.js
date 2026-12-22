@@ -48,6 +48,11 @@ const generateSlug = title => {
     .replace(/-+/g, '-')
 }
 
+// Only published posts are visible to everyone, and the security rules reject
+// a slug lookup that is not limited to them.
+const findPublishedBySlug = slug =>
+  getDocs(query(blogsCollection, where('slug', '==', slug), where('status', '==', 'published')))
+
 // Get all published blogs with real-time listener
 export const getPublishedBlogsListener = (callback, errorHandler) => {
   // Try primary query first
@@ -157,8 +162,7 @@ export const getPendingBlogsListener = (callback, errorHandler) => {
 // Get single blog by slug
 export const getBlogBySlug = async slug => {
   try {
-    const q = query(blogsCollection, where('slug', '==', slug), where('status', '==', 'published'))
-    const snapshot = await getDocs(q)
+    const snapshot = await findPublishedBySlug(slug)
 
     if (snapshot.empty) {
       return null
@@ -181,7 +185,7 @@ export const submitBlog = async (blogData, userId, userEmail) => {
     const slug = generateSlug(blogData.title)
 
     // Check if slug already exists
-    const existingBlog = await getDocs(query(blogsCollection, where('slug', '==', slug)))
+    const existingBlog = await findPublishedBySlug(slug)
     if (!existingBlog.empty) {
       return { success: false, error: 'A blog with this title already exists' }
     }
@@ -194,7 +198,10 @@ export const submitBlog = async (blogData, userId, userEmail) => {
       authorId: userId,
       authorEmail: userEmail,
       category: blogData.category,
-      tags: blogData.tags.split(',').map(tag => tag.trim()),
+      tags: blogData.tags
+        .split(',')
+        .map(tag => tag.trim())
+        .filter(Boolean),
       keywords: blogData.keywords,
       relatedVisualizer: blogData.relatedVisualizer || '',
       createdAt: serverTimestamp(),
@@ -273,10 +280,8 @@ export const editBlog = async (blogId, updates) => {
     // If title changed, regenerate slug
     if (updates.title) {
       const newSlug = generateSlug(updates.title)
-      const existingBlog = await getDocs(
-        query(blogsCollection, where('slug', '==', newSlug), where('id', '!=', blogId))
-      )
-      if (!existingBlog.empty) {
+      const existingBlog = await findPublishedBySlug(newSlug)
+      if (existingBlog.docs.some(blog => blog.id !== blogId)) {
         return { success: false, error: 'A blog with this title already exists' }
       }
       updateData.slug = newSlug
