@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import Sidebar from '../components/layout/Sidebar'
+import Sidebar from '../components/Layout/Sidebar'
 import { AnimatePresence, motion } from 'framer-motion'
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
