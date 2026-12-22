@@ -21,7 +21,8 @@ import {
 import { validateProblemSolved, LeetCodeUnavailableError } from '../../../services/leetcodeService'
 import { useAuth } from '../../../hooks/useAuth'
 import { useProfile } from '../../../hooks/useProfile'
-import { doc, setDoc, getDoc, onSnapshot, updateDoc, deleteField } from 'firebase/firestore'
+import { saveCompletedProblem, saveFavorite } from '../../../services/practiceService'
+import { doc, setDoc, getDoc, onSnapshot } from 'firebase/firestore'
 import { db } from '../../../lib/firebase'
 import { getDSACategoriesWithProblems, PROBLEM_CATEGORIES } from './data/problemsData'
 import VerificationPopup from './components/VerificationPopup'
@@ -88,7 +89,6 @@ const Practice = () => {
   const focusTimerRef = useRef(null) // 1-second-delay timer
   const autoDismissRef = useRef(null) // Auto-dismiss timer
   const isInitialLoad = useRef(true) // Suppress focus on first load
-  const popupStats = useRef({ shown: 0, perProblem: {} }) // POPUP_TESTER stats
 
   const leetcodeUsername = getLeetCodeUsername()
 
@@ -101,11 +101,6 @@ const Practice = () => {
     }
 
     setPopup({ isOpen: true, type, title, message, problemTitle })
-
-    // Track stats
-    popupStats.current.shown++
-    const pid = currentProblemRef.current?.id || 'unknown'
-    popupStats.current.perProblem[pid] = (popupStats.current.perProblem[pid] || 0) + 1
 
     if (autoDismissMs > 0) {
       autoDismissRef.current = setTimeout(() => {
@@ -168,23 +163,9 @@ const Practice = () => {
 
         if (solved) {
           // Firebase update in background
-          const snap = await getDoc(doc(db, 'users', user.uid))
-          const data = snap.exists() ? snap.data() : {}
-          const favObj = {}
-          favorites.forEach(favId => {
-            favObj[favId] = true
-          })
-          Promise.all([
-            setDoc(
-              doc(db, 'users', user.uid),
-              {
-                completedProblems: { ...data.completedProblems, [problem.id]: true },
-                favorites: favObj,
-              },
-              { merge: true }
-            ),
-            updateDoc(doc(db, 'users', user.uid), { [`sessions.${problem.id}`]: deleteField() }),
-          ]).catch(err => console.error('[VERIFY] Firebase update error:', err))
+          saveCompletedProblem(user.uid, problem.id).catch(err =>
+            console.error('[VERIFY] Firebase update error:', err)
+          )
 
           setCompletedProblems(prev => new Set([...prev, problem.id]))
           ssRemove(ssPopupKey(problem.id))
@@ -333,23 +314,9 @@ const Practice = () => {
 
         // If solved on LeetCode, mark as complete
         if (isSolved) {
-          const snap = await getDoc(doc(db, 'users', user.uid))
-          const data = snap.exists() ? snap.data() : {}
-          const favObj = {}
-          favorites.forEach(favId => {
-            favObj[favId] = true
-          })
-          Promise.all([
-            setDoc(
-              doc(db, 'users', user.uid),
-              {
-                completedProblems: { ...data.completedProblems, [problem.id]: true },
-                favorites: favObj,
-              },
-              { merge: true }
-            ),
-            updateDoc(doc(db, 'users', user.uid), { [`sessions.${problem.id}`]: deleteField() }),
-          ]).catch(err => console.error('[FOCUS] Firebase update error:', err))
+          saveCompletedProblem(user.uid, problem.id).catch(err =>
+            console.error('[FOCUS] Firebase update error:', err)
+          )
 
           setCompletedProblems(prev => new Set([...prev, problem.id]))
           ssRemove(ssPopupKey(problem.id))
@@ -391,10 +358,7 @@ const Practice = () => {
       window.removeEventListener('focus', handleFocus)
       if (focusTimerRef.current) clearTimeout(focusTimerRef.current)
     }
-  }, [completedProblems, showPopup, user, leetcodeUsername, userSessions, favorites, verifyProblem])
-
-  // Ensure user dependency is available for toggleFavorite closure
-  useEffect(() => {}, [user])
+  }, [completedProblems, showPopup, user, leetcodeUsername, userSessions])
 
   // Mark initial load complete after 2s
   useEffect(() => {
@@ -410,14 +374,10 @@ const Practice = () => {
     const unsub = onSnapshot(doc(db, 'users', user.uid), async snap => {
       if (snap.exists()) {
         const d = snap.data()
-        if (d.completedProblems) {
-          setCompletedProblems(
-            new Set(Object.keys(d.completedProblems).filter(id => d.completedProblems[id]))
-          )
-        }
-        if (d.favorites) {
-          setFavorites(new Set(Object.keys(d.favorites).filter(id => d.favorites[id])))
-        }
+        const completed = d.completedProblems || {}
+        const saved = d.favorites || {}
+        setCompletedProblems(new Set(Object.keys(completed).filter(id => completed[id])))
+        setFavorites(new Set(Object.keys(saved).filter(id => saved[id])))
         setUserSessions(d.sessions || {})
       } else {
         try {
@@ -436,112 +396,6 @@ const Practice = () => {
     })
     return () => unsub()
   }, [user])
-
-  // ─── POPUP_TESTER: browser console utility ──────────────────
-  useEffect(() => {
-    const allProblems = Object.values(DSA_CATEGORIES).flatMap(c => c.problems)
-
-    window.POPUP_TESTER = {
-      trigger: problemId => {
-        const p = allProblems.find(x => x.id === problemId)
-        if (!p) {
-          console.error(`❌ Problem "${problemId}" not found`)
-          return
-        }
-        currentProblemRef.current = p
-        ssSet(SS_LAST_CLICKED, problemId)
-        ssRemove(ssPopupKey(problemId))
-        showPopup(
-          'warning',
-          'Problem Not Yet Solved',
-          `Please solve "${p.title}" on LeetCode and get an Accepted status, then click the verify button.`,
-          p.title,
-          8000
-        )
-        ssSet(ssPopupKey(problemId), 'true')
-      },
-
-      reset: problemId => {
-        if (problemId) {
-          ssRemove(ssPopupKey(problemId))
-        } else {
-          for (let i = sessionStorage.length - 1; i >= 0; i--) {
-            const k = sessionStorage.key(i)
-            if (k?.startsWith(SS_POPUP_PREFIX)) ssRemove(k)
-          }
-          ssRemove(SS_LAST_CLICKED)
-          currentProblemRef.current = null
-          clearAllPopupState()
-          popupStats.current = { shown: 0, perProblem: {} }
-        }
-      },
-
-      stats: () => {
-        const lastClicked = ssGet(SS_LAST_CLICKED)
-        const shownList = {}
-        for (let i = 0; i < sessionStorage.length; i++) {
-          const k = sessionStorage.key(i)
-          if (k?.startsWith(SS_POPUP_PREFIX)) shownList[k.replace(SS_POPUP_PREFIX, '')] = true
-        }
-        const result = {
-          totalPopupsShown: popupStats.current.shown,
-          perProblem: { ...popupStats.current.perProblem },
-          sessionStorage: { lastClickedProblemId: lastClicked, popupShownFor: shownList },
-          currentProblem: currentProblemRef.current
-            ? { id: currentProblemRef.current.id, title: currentProblemRef.current.title }
-            : null,
-          popupOpen: popup.isOpen,
-          popupContent: popup.isOpen ? { type: popup.type, title: popup.title } : null,
-        }
-        return result
-      },
-
-      simulateReturn: () => {
-        isInitialLoad.current = false
-        setTimeout(() => window.dispatchEvent(new Event('focus')), 100)
-      },
-
-      close: () => closePopup(),
-
-      testSwitch: (idA, idB) => {
-        const pA = allProblems.find(x => x.id === idA)
-        const pB = allProblems.find(x => x.id === idB)
-        if (!pA || !pB) {
-          console.error('❌ Problem IDs not found')
-          return
-        }
-        currentProblemRef.current = pA
-        ssSet(SS_LAST_CLICKED, pA.id)
-        ssRemove(ssPopupKey(pA.id))
-        showPopup('warning', 'Problem Not Yet Solved', `Popup for ${pA.title}`, pA.title, 8000)
-        ssSet(ssPopupKey(pA.id), 'true')
-        setTimeout(() => {
-          clearAllPopupState()
-          currentProblemRef.current = pB
-          ssRemove(ssPopupKey(pA.id))
-          ssSet(SS_LAST_CLICKED, pB.id)
-          ssRemove(ssPopupKey(pB.id))
-          window.POPUP_TESTER.stats()
-        }, 2000)
-      },
-
-      listProblems: (count = 20) => {
-        const list = allProblems
-          .slice(0, count)
-          .map(p => ({ id: p.id, title: p.title, difficulty: p.difficulty }))
-        return list
-      },
-
-      verify: async problemId => {
-        const p = allProblems.find(x => x.id === problemId)
-        if (!p) {
-          console.error(`❌ Problem "${problemId}" not found`)
-          return
-        }
-        await verifyProblem(p)
-      },
-    }
-  }, [showPopup, closePopup, clearAllPopupState, verifyProblem, favorites])
 
   // ─── Cleanup on unmount ─────────────────────────────────────
   useEffect(
@@ -583,23 +437,18 @@ const Practice = () => {
   const sortedProblems = sortProblems(filteredProblems)
 
   const toggleFavorite = id => {
+    const isFavorite = !favorites.has(id)
     setFavorites(prev => {
-      const s = new Set(prev)
-      s.has(id) ? s.delete(id) : s.add(id)
-
-      // Save to Firebase
-      if (user) {
-        const favObj = {}
-        s.forEach(favId => {
-          favObj[favId] = true
-        })
-        setDoc(doc(db, 'users', user.uid), { favorites: favObj }, { merge: true }).catch(err =>
-          console.error('[FAVORITE] Save error:', err)
-        )
-      }
-
-      return s
+      const next = new Set(prev)
+      if (isFavorite) next.add(id)
+      else next.delete(id)
+      return next
     })
+    if (user) {
+      saveFavorite(user.uid, id, isFavorite).catch(err =>
+        console.error('[FAVORITE] Save error:', err)
+      )
+    }
   }
 
   // ─── Render ─────────────────────────────────────────────────

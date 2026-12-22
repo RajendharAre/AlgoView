@@ -78,9 +78,10 @@ export const useProfile = userId => {
 
   // Extract LeetCode username from URL
   const getLeetCodeUsername = () => {
-    if (!profile?.socialLinks?.leetcode) return null
+    // The public profile page stores the username in `leetcodeUsername`.
+    const url = profile?.socialLinks?.leetcode || profile?.leetcodeUsername
+    if (!url) return null
 
-    const url = profile.socialLinks.leetcode
     try {
       const urlObj = new URL(url)
       const pathname = urlObj.pathname
