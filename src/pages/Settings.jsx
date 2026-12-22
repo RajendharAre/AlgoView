@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { Bell, Lock, Globe, Save, AlertCircle, CheckCircle, Loader } from 'lucide-react'
 import { MdOutlinePrivacyTip } from 'react-icons/md'
 import { useAuth } from '../hooks/useAuth'
-import { doc, updateDoc, getDoc } from 'firebase/firestore'
+import { doc, setDoc, getDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { motion } from 'framer-motion'
 
@@ -58,10 +58,12 @@ const Settings = () => {
     setSaveStatus(null)
 
     try {
-      await updateDoc(doc(db, 'users', user.uid), {
-        settings: formData,
-        updatedAt: new Date(),
-      })
+      // Merge also works for social logins that have no profile record yet.
+      await setDoc(
+        doc(db, 'users', user.uid),
+        { settings: formData, updatedAt: new Date() },
+        { merge: true }
+      )
       setSaveStatus('success')
       setTimeout(() => setSaveStatus(null), 3000)
     } catch (error) {

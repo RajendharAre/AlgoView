@@ -7,7 +7,7 @@ import {
   fetchSignInMethodsForEmail,
 } from 'firebase/auth'
 import { auth, db } from '../../lib/firebase'
-import { doc, setDoc } from 'firebase/firestore'
+import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Eye, EyeOff } from 'lucide-react'
 import { validateRegister } from '../../utils/validation'
@@ -270,18 +270,24 @@ const Register = ({ onSwitchToLogin }) => {
     try {
       const result = await signInWithPopup(auth, provider)
 
-      // Create user document in Firestore for social login users
+      // This button also signs in people who already have an account, so only
+      // a brand-new profile gets the starting values.
+      const { user } = result
+      const userRef = doc(db, 'users', user.uid)
+      const isNewProfile = !(await getDoc(userRef)).exists()
       await setDoc(
-        doc(db, 'users', result.user.uid),
+        userRef,
         {
-          uid: result.user.uid,
-          name: result.user.displayName || result.user.email.split('@')[0],
-          email: result.user.email,
-          emailVerified: result.user.emailVerified || true,
-          createdAt: new Date(),
+          uid: user.uid,
+          email: user.email,
+          emailVerified: user.emailVerified,
           lastLogin: new Date(),
-          algorithmsCompleted: 0,
-          favoriteAlgorithms: [],
+          ...(isNewProfile && {
+            name: user.displayName || user.email?.split('@')[0] || 'User',
+            createdAt: new Date(),
+            algorithmsCompleted: 0,
+            favoriteAlgorithms: [],
+          }),
         },
         { merge: true }
       )
