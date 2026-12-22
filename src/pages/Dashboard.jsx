@@ -1,4 +1,5 @@
 import { useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
 
 import { Code, Lightbulb, BookOpen, User, TrendingUp } from 'lucide-react'
 import { SiThealgorithms } from 'react-icons/si'
@@ -88,21 +89,6 @@ const Dashboard = () => {
 
     return () => unsubscribe()
   }, [user])
-
-  // // Original static data (kept for reference)
-  // const stats = [
-  //   { name: 'Algorithms Mastered', value: '12', icon: SiThealgorithms },
-  //   { name: 'Hours Practiced', value: '24', icon: TrendingUp },
-  //   { name: 'Projects Completed', value: '5', icon: Code },
-  //   { name: 'Ideas Explored', value: '18', icon: Lightbulb }
-  // ]
-
-  // const recentActivity = [
-  //   { id: 1, action: 'Completed Bubble Sort Visualization', time: '2 hours ago' },
-  //   { id: 2, action: 'Started Merge Sort Tutorial', time: '1 day ago' },
-  //   { id: 3, action: 'Saved Dijkstra Algorithm to Favorites', time: '2 days ago' },
-  //   { id: 4, action: 'Posted idea: "Graph Algorithms in Game Development"', time: '3 days ago' }
-  // ]
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -208,7 +194,10 @@ const Dashboard = () => {
           >
             <h2 className="text-xl font-bold text-gray-900 mb-6">Quick Actions</h2>
             <div className="space-y-4">
-              <button className="w-full flex items-center p-3 text-left rounded-lg hover:bg-gray-50 transition-colors">
+              <Link
+                to="/dsa/practice"
+                className="w-full flex items-center p-3 text-left rounded-lg hover:bg-gray-50 transition-colors"
+              >
                 <div className="p-2 bg-purple-100 rounded-lg">
                   <SiThealgorithms className="h-5 w-5 text-purple-600" />
                 </div>
@@ -216,8 +205,11 @@ const Dashboard = () => {
                   <p className="text-sm font-medium text-gray-900">Practice Algorithms</p>
                   <p className="text-xs text-gray-500">Visualize and master algorithms</p>
                 </div>
-              </button>
-              <button className="w-full flex items-center p-3 text-left rounded-lg hover:bg-gray-50 transition-colors">
+              </Link>
+              <Link
+                to="/ideas"
+                className="w-full flex items-center p-3 text-left rounded-lg hover:bg-gray-50 transition-colors"
+              >
                 <div className="p-2 bg-green-100 rounded-lg">
                   <Lightbulb className="h-5 w-5 text-green-600" />
                 </div>
@@ -225,8 +217,11 @@ const Dashboard = () => {
                   <p className="text-sm font-medium text-gray-900">Explore Ideas</p>
                   <p className="text-xs text-gray-500">Discover new project ideas</p>
                 </div>
-              </button>
-              <button className="w-full flex items-center p-3 text-left rounded-lg hover:bg-gray-50 transition-colors">
+              </Link>
+              <Link
+                to="/dsa/algorithms"
+                className="w-full flex items-center p-3 text-left rounded-lg hover:bg-gray-50 transition-colors"
+              >
                 <div className="p-2 bg-yellow-100 rounded-lg">
                   <BookOpen className="h-5 w-5 text-yellow-600" />
                 </div>
@@ -234,8 +229,11 @@ const Dashboard = () => {
                   <p className="text-sm font-medium text-gray-900">Study References</p>
                   <p className="text-xs text-gray-500">Access comprehensive materials</p>
                 </div>
-              </button>
-              <button className="w-full flex items-center p-3 text-left rounded-lg hover:bg-gray-50 transition-colors">
+              </Link>
+              <Link
+                to="/profile"
+                className="w-full flex items-center p-3 text-left rounded-lg hover:bg-gray-50 transition-colors"
+              >
                 <div className="p-2 bg-blue-100 rounded-lg">
                   <User className="h-5 w-5 text-blue-600" />
                 </div>
@@ -243,7 +241,7 @@ const Dashboard = () => {
                   <p className="text-sm font-medium text-gray-900">Update Profile</p>
                   <p className="text-xs text-gray-500">Manage your account settings</p>
                 </div>
-              </button>
+              </Link>
             </div>
           </motion.div>
         </div>

@@ -273,6 +273,8 @@ export function useChatHistoryFirebase(currentUser) {
 
     return () => {
       unsubscribeAuth()
+      chatsUnsubscribeRef.current?.()
+      chatsUnsubscribeRef.current = null
     }
   }, [])
 
@@ -344,6 +346,11 @@ export function useChatHistoryFirebase(currentUser) {
     } catch (error) {
       console.error('Error setting up messages listener:', error)
       setError(new Error(`Failed to set up messages: ${error.message}`))
+    }
+
+    return () => {
+      messagesUnsubscribeRef.current?.()
+      messagesUnsubscribeRef.current = null
     }
   }, [userId, activeChatId])
 

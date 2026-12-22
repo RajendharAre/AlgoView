@@ -32,6 +32,23 @@ const Navbar = () => {
   const dsaDropdownRef = useRef(null)
   const userDropdownRef = useRef(null)
 
+  // Menus never outlive the page they were opened on, and Escape closes them.
+  useEffect(() => {
+    setMobileMenuOpen(false)
+    setUserDropdownOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    const handleKeyDown = event => {
+      if (event.key !== 'Escape') return
+      setMobileMenuOpen(false)
+      setUserDropdownOpen(false)
+      setDsaDropdownOpen(false)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
   // Close DSA dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = event => {
@@ -283,6 +300,8 @@ const Navbar = () => {
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
               className="md:hidden ml-4 p-2 rounded-md text-gray-700 hover:text-gray-900 hover:bg-gray-100 focus:outline-none"
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}

@@ -9,6 +9,7 @@ import { store } from './store/store'
 import { router } from './routes'
 import { initAuth } from './store/slices/userSlice'
 import { initializeGA } from './lib/analytics'
+import ErrorBoundary from './components/Common/ErrorBoundary'
 
 // Initialize Google Analytics 4
 // Replace 'G-YOUR_MEASUREMENT_ID' with your actual GA4 measurement ID from Google Analytics
@@ -24,8 +25,10 @@ store.dispatch(initAuth())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Provider store={store}>
-      <RouterProvider router={router} />
-    </Provider>
+    <ErrorBoundary>
+      <Provider store={store}>
+        <RouterProvider router={router} />
+      </Provider>
+    </ErrorBoundary>
   </StrictMode>
 )
