@@ -1,82 +1,64 @@
-import React from 'react'
-import { useParams } from 'react-router-dom'
-import BubbleSortVisualization from './Sorting/BubbleSort'
-import SelectionSortVisualization from './Sorting/SelectionSort'
-import MergeSortVisualization from './Sorting/MergeSort'
-import InsertionSortVisualization from './Sorting/InsertionSort'
-import QuickSortVisualization from './Sorting/QuickSort'
-import HeapSortVisualization from './Sorting/HeapSort'
-import BucketSortVisualization from './Sorting/BucketSort'
-import LinearSearchVisualization from './Searching/LinearSearch'
-import BinarySearchVisualization from './Searching/BinarySearch'
-import AStarVisualization from './Searching/AStar'
-import BFSVisualization from './Graph/BFS'
-import DFSVisualization from './Graph/DFS'
-import DijkstraVisualization from './Graph/Dijkstra'
-import BellmanFordVisualization from './Graph/BellmanFord'
-import FloydWarshallVisualization from './Graph/FloydWarshall'
-import KruskalVisualization from './Graph/Kruskal'
-import PrimVisualization from './Graph/Prim'
-import TopologicalSortVisualization from './Graph/TopologicalSort'
-import KosarajuVisualization from './Graph/Kosaraju'
-import GraphColoringVisualization from './Graph/GraphColoring'
-import PageRankVisualization from './Graph/PageRank'
-import ClimbingStairsVisualization from './DP/ClimbingStairs'
-import FibonacciVisualization from './DP/Fibonacci'
-import TSPVisualization from './Graph/TSP'
+import { lazy, Suspense } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import Loader from '../../../components/Common/Loader'
 
-/**
- * Dynamic Algorithm Visualization Component
- * Renders the appropriate visualization based on the algorithm ID
- */
+// Each visualizer loads on demand; keys are the ids used in
+// /dsa/visualization/:algorithmId.
+const algorithmComponents = {
+  bubbleSort: lazy(() => import('./Sorting/BubbleSort')),
+  selectionSort: lazy(() => import('./Sorting/SelectionSort')),
+  mergeSort: lazy(() => import('./Sorting/MergeSort')),
+  insertionSort: lazy(() => import('./Sorting/InsertionSort')),
+  quickSort: lazy(() => import('./Sorting/QuickSort')),
+  heapSort: lazy(() => import('./Sorting/HeapSort')),
+  bucketSort: lazy(() => import('./Sorting/BucketSort')),
+  linearSearch: lazy(() => import('./Searching/LinearSearch')),
+  binarySearch: lazy(() => import('./Searching/BinarySearch')),
+  aStar: lazy(() => import('./Searching/AStar')),
+  bfs: lazy(() => import('./Graph/BFS')),
+  dfs: lazy(() => import('./Graph/DFS')),
+  dijkstra: lazy(() => import('./Graph/Dijkstra')),
+  bellmanFord: lazy(() => import('./Graph/BellmanFord')),
+  floydWarshall: lazy(() => import('./Graph/FloydWarshall')),
+  kruskal: lazy(() => import('./Graph/Kruskal')),
+  prim: lazy(() => import('./Graph/Prim')),
+  topologicalSort: lazy(() => import('./Graph/TopologicalSort')),
+  kosaraju: lazy(() => import('./Graph/Kosaraju')),
+  graphColoring: lazy(() => import('./Graph/GraphColoring')),
+  pagerank: lazy(() => import('./Graph/PageRank')),
+  climbingStairs: lazy(() => import('./DP/ClimbingStairs')),
+  fibonacci: lazy(() => import('./DP/Fibonacci')),
+  tsp: lazy(() => import('./Graph/TSP')),
+}
+
 const AlgorithmVisualization = () => {
   const { algorithmId } = useParams()
-
-  // Map algorithm IDs to their respective visualization components
-  const algorithmComponents = {
-    bubbleSort: BubbleSortVisualization,
-    selectionSort: SelectionSortVisualization,
-    mergeSort: MergeSortVisualization,
-    insertionSort: InsertionSortVisualization,
-    quickSort: QuickSortVisualization,
-    heapSort: HeapSortVisualization,
-    bucketSort: BucketSortVisualization,
-    linearSearch: LinearSearchVisualization,
-    binarySearch: BinarySearchVisualization,
-    aStar: AStarVisualization,
-    bfs: BFSVisualization,
-    dfs: DFSVisualization,
-    dijkstra: DijkstraVisualization,
-    bellmanFord: BellmanFordVisualization,
-    floydWarshall: FloydWarshallVisualization,
-    kruskal: KruskalVisualization,
-    prim: PrimVisualization,
-    topologicalSort: TopologicalSortVisualization,
-    kosaraju: KosarajuVisualization,
-    graphColoring: GraphColoringVisualization,
-    pagerank: PageRankVisualization,
-    climbingStairs: ClimbingStairsVisualization,
-    fibonacci: FibonacciVisualization,
-    tsp: TSPVisualization,
-    // Add more algorithms here as they are implemented
-  }
-
-  // Get the component for the given algorithm ID, defaulting to Bubble Sort if not found
-  const VisualizationComponent =
-    algorithmComponents[algorithmId] || algorithmComponents['bubbleSort']
+  const VisualizationComponent = Object.hasOwn(algorithmComponents, algorithmId)
+    ? algorithmComponents[algorithmId]
+    : null
 
   if (!VisualizationComponent) {
     return (
-      <div className="h-screen w-full flex items-center justify-center bg-gray-50">
+      <div className="min-h-[60vh] w-full flex items-center justify-center bg-gray-50 p-6">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Algorithm Not Found</h1>
           <p className="text-gray-600">The requested algorithm visualization is not available.</p>
+          <Link
+            to="/dsa/algorithms"
+            className="mt-4 inline-block text-blue-600 font-medium hover:underline"
+          >
+            Browse all algorithms
+          </Link>
         </div>
       </div>
     )
   }
 
-  return <VisualizationComponent />
+  return (
+    <Suspense fallback={<Loader />}>
+      <VisualizationComponent />
+    </Suspense>
+  )
 }
 
 export default AlgorithmVisualization

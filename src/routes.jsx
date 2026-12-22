@@ -34,12 +34,6 @@ const DSADiscussionNew = lazy(() => import('./pages/DSA/Discussions/New'))
 const AlgorithmVisualization = lazy(
   () => import('./pages/DSA/Visualization/AlgorithmVisualization')
 )
-const DynamicAlgorithmVisualization = lazy(
-  () => import('./pages/DSA/Visualization/DynamicAlgorithmVisualization')
-)
-const SelectionSortVisualization = lazy(
-  () => import('./pages/DSA/Visualization/Sorting/SelectionSort')
-)
 const Development = lazy(() => import('./pages/Development'))
 const TutorialsList = lazy(() => import('./pages/Development/Tutorials/TutorialsList'))
 const CodeExamplesList = lazy(() => import('./pages/Development/CodeExamples/CodeExamplesList'))
