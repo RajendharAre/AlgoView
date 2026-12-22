@@ -133,6 +133,7 @@ algoview/
 - [LeetCode API integration](src/docs/LEETCODE_API_INTEGRATION.md)
 - [Testing guidelines](tests/TESTING_GUIDELINES.md)
 - [Test summary](tests/TEST_SUMMARY.md)
+- [Stage 1 stability changes](docs/STAGE_1_STABILITY.md)
 - [DSA Practice refactoring notes](src/pages/DSA/Practice/REFACTORING_COMPLETE.md)
 
 ## Security and Deployment
