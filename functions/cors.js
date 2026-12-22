@@ -1,8 +1,8 @@
 // Only allow the app's own origins. Requests proxied through Firebase
 // Hosting rewrites (same-origin) never need CORS headers at all.
 export const ALLOWED_ORIGINS = [
-  'https://algoview.me',
-  'https://www.algoview.me',
+  'https://algovieww.me',
+  'https://www.algovieww.me',
   'https://algorithm-visualizer-b963c.web.app',
   'https://algorithm-visualizer-b963c.firebaseapp.com',
   'http://localhost:3000',
@@ -21,5 +21,5 @@ export function setCors(req, res) {
     res.set('Vary', 'Origin')
   }
   res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-  res.set('Access-Control-Allow-Headers', 'Content-Type')
+  res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
 }

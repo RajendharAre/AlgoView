@@ -1,7 +1,9 @@
 import functions from 'firebase-functions'
 import admin from 'firebase-admin'
 import sgMail from '@sendgrid/mail'
+import { getSecret } from './config.js'
 import { setCors } from './cors.js'
+import { escapeHtml, isValidEmail } from './http.js'
 import {
   RESET_CODE_TTL_MS,
   checkSendCooldown,
@@ -34,6 +36,7 @@ let sendgridKey = null
 // Per-email cooldown for the contact form (in-memory; best-effort)
 const contactSendCooldowns = new Map()
 const CONTACT_SEND_COOLDOWN_MS = 5 * 60 * 1000
+const MAX_TRACKED_CONTACTS = 1000
 const MAX_CONTACT_NAME_LENGTH = 100
 const MAX_CONTACT_MESSAGE_LENGTH = 5000
 
@@ -50,7 +53,7 @@ function checkContactCooldown(email, now = Date.now()) {
 
 function ensureSendgridConfigured() {
   if (!sendgridKey) {
-    sendgridKey = functions.config().sendgrid?.api_key
+    sendgridKey = getSecret('SENDGRID_API_KEY', 'sendgrid')
     if (!sendgridKey) {
       console.error('SendGrid API key not configured!')
       throw new Error('SendGrid API key not configured')
@@ -91,7 +94,7 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
       return
     }
 
-    if (typeof email !== 'string' || !email.includes('@')) {
+    if (!isValidEmail(email)) {
       res.status(400).json({ success: false, error: 'Please enter a valid email address.' })
       return
     }
@@ -105,6 +108,7 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
       })
       return
     }
+    if (contactSendCooldowns.size >= MAX_TRACKED_CONTACTS) contactSendCooldowns.clear()
     contactSendCooldowns.set(email, Date.now())
 
     // Send notification to admin
@@ -114,10 +118,10 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
       subject: `New Contact Form Submission from ${name}`,
       html: `
           <h2>New Contact Form Submission</h2>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
           <p><strong>Message:</strong></p>
-          <p>${message.replace(/\n/g, '<br>')}</p>
+          <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
         `,
     }
 
@@ -131,7 +135,7 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
       html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <h1>Thank You! 😌</h1>
-            <p>Hi ${name},</p>
+            <p>Hi ${escapeHtml(name)},</p>
             <p>We received your message and will get back to you soon.</p>
             <p>Best regards,<br>AlgoView Team</p>
           </div>
@@ -148,7 +152,7 @@ export const sendContactEmail = functions.https.onRequest(async (req, res) => {
     console.error('SendGrid error:', error)
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to send contact email',
+      error: 'Failed to send contact email',
     })
   }
 })
@@ -169,10 +173,10 @@ export const sendVerificationEmail = functions.https.onRequest(async (req, res) 
     ensureSendgridConfigured()
     const { email, resend = false } = req.body || {}
 
-    if (!email) {
+    if (!isValidEmail(email)) {
       res.status(400).json({
         success: false,
-        error: 'Missing required field: email',
+        error: 'Please enter a valid email address.',
       })
       return
     }
@@ -308,7 +312,7 @@ export const sendVerificationEmail = functions.https.onRequest(async (req, res) 
     console.error('SendGrid error:', error)
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to send verification email',
+      error: 'Failed to send verification email',
     })
   }
 })
@@ -337,7 +341,12 @@ export const verifyRegistrationCode = functions.https.onRequest(async (req, res)
       return
     }
 
-    if (password.length < 6) {
+    if (!isValidEmail(email) || typeof name !== 'string' || name.length > MAX_CONTACT_NAME_LENGTH) {
+      res.status(400).json({ success: false, error: 'Please enter a valid name and email.' })
+      return
+    }
+
+    if (typeof password !== 'string' || password.length < 6) {
       res.status(400).json({
         success: false,
         error: 'Password must be at least 6 characters long',
@@ -397,7 +406,7 @@ export const verifyRegistrationCode = functions.https.onRequest(async (req, res)
     console.error('Registration error:', error)
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to create account',
+      error: 'Failed to create account',
     })
   }
 })
@@ -418,10 +427,10 @@ export const sendPasswordResetCode = functions.https.onRequest(async (req, res) 
     ensureSendgridConfigured()
     const { email, resend = false } = req.body || {}
 
-    if (!email) {
+    if (!isValidEmail(email)) {
       res.status(400).json({
         success: false,
-        error: 'Missing required field: email',
+        error: 'Please enter a valid email address.',
       })
       return
     }
@@ -544,7 +553,7 @@ export const sendPasswordResetCode = functions.https.onRequest(async (req, res) 
     console.error('SendGrid error:', error)
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to send password reset email',
+      error: 'Failed to send password reset email',
     })
   }
 })
@@ -564,7 +573,7 @@ export const verifyPasswordResetCode = functions.https.onRequest(async (req, res
   try {
     const { email, code } = req.body || {}
 
-    if (!email || !code) {
+    if (!isValidEmail(email) || !code) {
       res.status(400).json({
         success: false,
         error: 'Missing required fields: email, code',
@@ -586,7 +595,7 @@ export const verifyPasswordResetCode = functions.https.onRequest(async (req, res
     console.error('Code verification error:', error)
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to verify reset code',
+      error: 'Failed to verify reset code',
     })
   }
 })
@@ -614,7 +623,7 @@ export const resetUserPassword = functions.https.onRequest(async (req, res) => {
       return
     }
 
-    if (newPassword.length < 6) {
+    if (!isValidEmail(email) || typeof newPassword !== 'string' || newPassword.length < 6) {
       res.status(400).json({
         success: false,
         error: 'Password must be at least 6 characters long',
@@ -654,7 +663,7 @@ export const resetUserPassword = functions.https.onRequest(async (req, res) => {
     } else {
       res.status(500).json({
         success: false,
-        error: error.message || 'Failed to reset password',
+        error: 'Failed to reset password',
       })
     }
   }

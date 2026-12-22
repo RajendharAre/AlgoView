@@ -1,3 +1,5 @@
+import { auth } from '../../../lib/firebase'
+
 /**
  * AI Response Generator
  * Uses Gemini API with intelligent prompts as primary response generator
@@ -201,10 +203,12 @@ export async function generateResponse(input) {
  * @returns {Promise<string>} Markdown formatted AI response
  */
 async function callGeminiAPI(input, systemPrompt) {
+  const token = await auth.currentUser?.getIdToken()
   const response = await fetch('/cf/geminiProxy', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: JSON.stringify({ input, systemPrompt }),
   })

@@ -1,4 +1,6 @@
 import functions from 'firebase-functions'
+import admin from 'firebase-admin'
+import { getSecret } from './config.js'
 import { setCors } from './cors.js'
 
 const MODEL = 'gemini-2.5-flash'
@@ -14,35 +16,29 @@ const MAX_TRACKED_CLIENTS = 1000
 // server-side key, not to be a durable quota system.
 const requestLog = new Map()
 
-let apiKey = null
-
 function getApiKey() {
-  if (!apiKey) {
-    try {
-      apiKey = functions.config().gemini?.api_key
-    } catch {
-      // Runtime config is unavailable outside the deployed function/emulator.
-    }
-    apiKey = apiKey || process.env.GEMINI_API_KEY
-  }
+  const apiKey = getSecret('GEMINI_API_KEY', 'gemini')
   if (!apiKey) throw new Error('Gemini API key is not configured')
   return apiKey
 }
 
-function getClientKey(req) {
-  const forwarded = req.headers['x-forwarded-for']
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    return forwarded.split(',')[0].trim()
+/** Returns the signed-in user's id, or null without a valid ID token. */
+async function getUserId(req) {
+  const header = req.headers.authorization || ''
+  if (!header.startsWith('Bearer ')) return null
+  try {
+    return (await admin.auth().verifyIdToken(header.slice(7))).uid
+  } catch {
+    return null
   }
-  return req.ip || 'unknown'
 }
 
-function isRateLimited(clientKey, now = Date.now()) {
+function isRateLimited(userId, now = Date.now()) {
   if (requestLog.size > MAX_TRACKED_CLIENTS) requestLog.clear()
 
-  const entry = requestLog.get(clientKey)
+  const entry = requestLog.get(userId)
   if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
-    requestLog.set(clientKey, { windowStart: now, count: 1 })
+    requestLog.set(userId, { windowStart: now, count: 1 })
     return false
   }
 
@@ -63,7 +59,13 @@ export const geminiProxy = functions.https.onRequest(async (req, res) => {
     return
   }
 
-  if (isRateLimited(getClientKey(req))) {
+  const userId = await getUserId(req)
+  if (!userId) {
+    res.status(401).json({ error: 'Please sign in to use the AI assistant.' })
+    return
+  }
+
+  if (isRateLimited(userId)) {
     res.status(429).json({ error: 'Too many requests. Please slow down.' })
     return
   }

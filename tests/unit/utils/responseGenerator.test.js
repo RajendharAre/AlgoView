@@ -6,6 +6,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { generateResponse } from '../../../src/pages/AI/utils/responseGenerator'
 
+const authState = vi.hoisted(() => ({
+  currentUser: { getIdToken: async () => 'id-token' },
+}))
+vi.mock('../../../src/lib/firebase', () => ({ auth: authState }))
+
 const proxyResponse = text => ({
   ok: true,
   status: 200,
@@ -66,6 +71,7 @@ describe('responseGenerator Utility', () => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            Authorization: 'Bearer id-token',
           },
         })
       )
