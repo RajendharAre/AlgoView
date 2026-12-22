@@ -34,7 +34,7 @@ SUPPORT_TO_EMAIL=support@algoview.app
 SUPPORT_FROM_EMAIL=no-reply@algoview.app
 
 # Comma-separated origins allowed to call the API from a browser
-CORS_ORIGINS=https://algoview.me,http://localhost:5173
+CORS_ORIGINS=https://algovieww.me,http://localhost:5173
 
 # Keep at 1 behind a hosting proxy; set to false if exposed directly
 TRUST_PROXY=1
@@ -97,6 +97,28 @@ Response:
   "message": "Support request sent successfully."
 }
 ```
+
+### Interview sessions
+
+All routes except `accept` need a Firebase ID token in the `Authorization`
+header, and callers only see their own sessions. Sessions live in the
+`interviewSessions` Firestore collection, which clients cannot read or write.
+
+| Route                                     | Purpose                                                   |
+| ----------------------------------------- | --------------------------------------------------------- |
+| `POST /api/interview/request`             | Ask for an interview; emails the interviewer              |
+| `GET /api/interview/accept`               | Confirmation page opened from that email; changes nothing |
+| `POST /api/interview/accept`              | Accepts the request with the single-use token             |
+| `GET /api/interview/:sessionId`           | Session status; includes the meeting link once accepted   |
+| `POST /api/interview/:sessionId/complete` | Marks an accepted session as completed                    |
+| `POST /api/interview/:sessionId/review`   | Saves one review per session                              |
+
+`request` answers 503 until SMTP, `INTERVIEW_ADMIN_EMAIL`,
+`INTERVIEW_MEET_LINK`, `API_PUBLIC_URL` and `APP_URL` are set.
+
+### GET `/healthz`
+
+Returns `{ "status": "ok" }` while the process is running.
 
 ### GET `/api/interview/admin/sessions`
 

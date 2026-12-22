@@ -6,6 +6,17 @@ import { APP_COLORS, APP_SHADOWS } from '../constants/sitePalette'
 import { apiUrl } from '../lib/api'
 import { auth } from '../lib/firebase'
 
+// Every interview endpoint verifies the caller's Firebase ID token.
+const interviewFetch = async (path, options = {}) => {
+  const token = await auth.currentUser?.getIdToken()
+  return fetch(apiUrl(path), {
+    ...options,
+    headers: { ...options.headers, Authorization: `Bearer ${token}` },
+  })
+}
+
+const POLL_INTERVAL_MS = 5000
+
 const COLORS = APP_COLORS
 const SHADOWS = APP_SHADOWS
 
@@ -72,10 +83,12 @@ const Interview = () => {
     if (status === 'waiting' && sessionId) {
       pollInterval = setInterval(async () => {
         try {
-          const response = await fetch(apiUrl(`/api/interview/${sessionId}`))
+          const response = await interviewFetch(`/api/interview/${sessionId}`)
           const data = await response.json()
 
-          if (data.success && data.session.status === 'accepted') {
+          if (data.success && data.session.status === 'expired') {
+            setStatus('timeout')
+          } else if (data.success && data.session.status === 'accepted') {
             setMeetLink(data.session.meetLink)
             setStatus('ready')
             clearInterval(pollInterval)
@@ -83,7 +96,7 @@ const Interview = () => {
         } catch (err) {
           console.error('Error polling session:', err)
         }
-      }, 2000) // Poll every 2 seconds
+      }, POLL_INTERVAL_MS)
     }
     return () => clearInterval(pollInterval)
   }, [status, sessionId])
@@ -112,15 +125,12 @@ const Interview = () => {
 
     try {
       // Send interview request to server
-      const response = await fetch(apiUrl('/api/interview/request'), {
+      const response = await interviewFetch('/api/interview/request', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          userId: currentUser.uid,
-          userName: currentUser.displayName || 'User',
-          userEmail: currentUser.email,
           topic: formData.topic,
           difficulty: formData.difficulty,
           duration: formData.duration,
@@ -136,7 +146,6 @@ const Interview = () => {
       const data = await response.json()
 
       setSessionId(data.sessionId)
-      setMeetLink(data.meetLink)
       setStatus('waiting')
       setTimeLeft(300) // Reset timer
     } catch (err) {
@@ -662,8 +671,7 @@ const Interview = () => {
       setReviewSubmitting(true)
       setError('')
 
-      const token = await auth.currentUser?.getIdToken()
-      if (!token) {
+      if (!auth.currentUser) {
         throw new Error('Please sign in again to submit your review.')
       }
 
@@ -672,11 +680,10 @@ const Interview = () => {
         feedback: reviewData.feedback,
       }
 
-      const response = await fetch(apiUrl(`/api/interview/${sessionId}/review`), {
+      const response = await interviewFetch(`/api/interview/${sessionId}/review`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(requestPayload),
       })

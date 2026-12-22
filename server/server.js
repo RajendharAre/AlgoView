@@ -9,14 +9,14 @@ const helmet = require('helmet')
 const rateLimit = require('express-rate-limit')
 const leetcodeRoutes = require('./routes/leetcodeRoutes')
 const supportRoutes = require('./routes/supportRoutes')
-const interviewRoutes = require('./routes/interviewRoutes')
+const { acceptRouter, interviewRoutes } = require('./routes/interviewRoutes')
 
 const app = express()
 const PORT = process.env.PORT || 5000
 
 const DEFAULT_ALLOWED_ORIGINS = [
-  'https://algoview.me',
-  'https://www.algoview.me',
+  'https://algovieww.me',
+  'https://www.algovieww.me',
   'https://algorithm-visualizer-b963c.web.app',
   'https://algorithm-visualizer-b963c.firebaseapp.com',
   'http://localhost:3000',
@@ -38,6 +38,15 @@ if (process.env.TRUST_PROXY !== 'false') {
 }
 
 app.use(helmet())
+
+const acceptLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+})
+app.use('/api/interview/accept', acceptLimiter, acceptRouter)
+
 app.use(
   cors({
     origin(origin, callback) {
@@ -87,6 +96,11 @@ app.use('/api/interview', interviewRoutes)
 // Health check route
 app.get('/', (req, res) => {
   res.json({ message: 'AlgoView Backend API' })
+})
+
+// Liveness probe for the hosting platform; it touches no external service.
+app.get('/healthz', (req, res) => {
+  res.json({ status: 'ok' })
 })
 
 // Error handling middleware
