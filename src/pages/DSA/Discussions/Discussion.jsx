@@ -1,195 +1,179 @@
-import { useState } from 'react'
-import { useParams } from 'react-router-dom'
-
-import { MessageCircle, ThumbsUp, Share2, Bookmark, MoreHorizontal, User } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, MessageCircle, User } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { useAuth } from '../../../hooks/useAuth'
+import Loader from '../../../components/Common/Loader'
+import { addReply, listenToDiscussion, listenToReplies } from '../../../services/discussionsService'
+
+// A just-written server timestamp is null until Firestore confirms it.
+const formatDate = value => (value?.toDate ? value.toDate() : new Date()).toLocaleDateString()
 
 const DSADiscussionDetail = () => {
   const { discussionId } = useParams()
+  const { user } = useAuth()
+  const [discussion, setDiscussion] = useState(undefined)
+  const [replies, setReplies] = useState([])
+  const [loadError, setLoadError] = useState(false)
   const [reply, setReply] = useState('')
+  const [posting, setPosting] = useState(false)
+  const [postError, setPostError] = useState('')
 
-  // Mock discussion data
-  const discussion = {
-    id: discussionId || '1',
-    title: discussionId ? `Discussion: ${discussionId}` : 'Understanding Dynamic Programming',
-    author: 'Alex Johnson',
-    authorAvatar: null,
-    createdAt: '2023-06-15T10:30:00Z',
-    content:
-      "I've been struggling with dynamic programming concepts, especially with identifying overlapping subproblems. Could someone explain a systematic approach to recognize when a problem can be solved using DP?",
-    tags: ['dynamic-programming', 'algorithms', 'beginner'],
-    likes: 24,
-    replies: 8,
+  useEffect(() => {
+    setDiscussion(undefined)
+    setReplies([])
+    setLoadError(false)
+    const handleError = error => {
+      console.error('Error loading discussion:', error)
+      setLoadError(true)
+    }
+    const stopDiscussion = listenToDiscussion(discussionId, setDiscussion, handleError)
+    const stopReplies = listenToReplies(discussionId, setReplies, handleError)
+    return () => {
+      stopDiscussion()
+      stopReplies()
+    }
+  }, [discussionId])
+
+  const handleReply = async event => {
+    event.preventDefault()
+    const content = reply.trim()
+    if (!content || !user || posting) return
+
+    setPosting(true)
+    setPostError('')
+    try {
+      await addReply(discussionId, user, content)
+      setReply('')
+    } catch (error) {
+      console.error('Error posting reply:', error)
+      setPostError('Your reply could not be posted. Please try again.')
+    } finally {
+      setPosting(false)
+    }
   }
 
-  // Mock replies data
-  const replies = [
-    {
-      id: '1',
-      author: 'Sarah Chen',
-      authorAvatar: null,
-      content:
-        'Great question! The key insight is to look for problems that ask for an optimal result (maximum, minimum, number of ways, etc.) and can be broken down into similar subproblems.',
-      createdAt: '2023-06-15T11:15:00Z',
-      likes: 12,
-    },
-    {
-      id: '2',
-      author: 'Mike Rodriguez',
-      authorAvatar: null,
-      content:
-        'I recommend starting with classic DP problems like Fibonacci, Coin Change, and Knapsack. Once you understand the pattern, it becomes easier to identify.',
-      createdAt: '2023-06-15T12:30:00Z',
-      likes: 8,
-    },
-  ]
+  if (!loadError && discussion === undefined) return <Loader />
 
-  const handleReply = e => {
-    e.preventDefault()
-    // Handle reply submission
-    setReply('')
+  if (loadError || !discussion) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-6 text-center">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {loadError ? 'Discussion could not be loaded' : 'Discussion not found'}
+          </h1>
+          <Link to="/dsa/discussions" className="mt-4 inline-block text-blue-600 hover:underline">
+            Back to discussions
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-4xl mx-auto">
+        <Link
+          to="/dsa/discussions"
+          className="mb-4 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
+        >
+          <ArrowLeft size={16} />
+          All discussions
+        </Link>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
         >
-          {/* Discussion Header */}
           <div className="p-6 border-b border-gray-200">
-            <div className="flex items-start justify-between">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">{discussion.title}</h1>
-                <div className="flex items-center gap-4 mt-3">
-                  <div className="flex items-center gap-2">
-                    {discussion.authorAvatar ? (
-                      <img
-                        src={discussion.authorAvatar}
-                        alt={discussion.author}
-                        className="w-8 h-8 rounded-full"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                        <User size={16} className="text-blue-600" />
-                      </div>
-                    )}
-                    <span className="text-sm font-medium text-gray-900">{discussion.author}</span>
-                  </div>
-                  <span className="text-sm text-gray-500">
-                    {new Date(discussion.createdAt).toLocaleDateString()}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    {discussion.tags.map((tag, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+            <h1 className="text-2xl font-bold text-gray-900 break-words">{discussion.title}</h1>
+            <div className="flex flex-wrap items-center gap-4 mt-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                  <User size={16} className="text-blue-600" />
                 </div>
+                <span className="text-sm font-medium text-gray-900">
+                  {discussion.authorName || 'Anonymous'}
+                </span>
               </div>
-              <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
-                <MoreHorizontal size={16} />
-              </button>
+              <span className="text-sm text-gray-500">{formatDate(discussion.createdAt)}</span>
+              {(discussion.tags || []).map(tag => (
+                <span
+                  key={tag}
+                  className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
+                >
+                  {tag}
+                </span>
+              ))}
             </div>
           </div>
 
-          {/* Discussion Content */}
-          <div className="p-6">
-            <div className="prose max-w-none">
-              <p className="text-gray-700 leading-relaxed">{discussion.content}</p>
-            </div>
+          <p className="p-6 text-gray-700 leading-relaxed whitespace-pre-wrap break-words">
+            {discussion.content}
+          </p>
 
-            {/* Discussion Actions */}
-            <div className="flex items-center gap-4 mt-6 pt-6 border-t border-gray-200">
-              <button className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                <ThumbsUp size={16} />
-                <span>{discussion.likes}</span>
-              </button>
-              <button className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
-                <Share2 size={16} />
-                <span>Share</span>
-              </button>
-              <button className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-600 hover:text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors">
-                <Bookmark size={16} />
-                <span>Save</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Replies */}
           <div className="border-t border-gray-200">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">{discussion.replies} Replies</h2>
-            </div>
+            <h2 className="p-6 border-b border-gray-200 text-lg font-semibold text-gray-900">
+              {replies.length} {replies.length === 1 ? 'Reply' : 'Replies'}
+            </h2>
 
-            {replies.map(reply => (
-              <div key={reply.id} className="p-6 border-b border-gray-100">
-                <div className="flex items-start gap-4">
-                  {reply.authorAvatar ? (
-                    <img
-                      src={reply.authorAvatar}
-                      alt={reply.author}
-                      className="w-10 h-10 rounded-full"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                      <User size={18} className="text-green-600" />
-                    </div>
-                  )}
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-sm font-medium text-gray-900">{reply.author}</span>
-                      <span className="text-xs text-gray-500">
-                        {new Date(reply.createdAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <p className="text-gray-700 mb-3">{reply.content}</p>
-                    <div className="flex items-center gap-3">
-                      <button className="flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600">
-                        <ThumbsUp size={14} />
-                        <span>{reply.likes}</span>
-                      </button>
-                      <button className="text-xs text-gray-500 hover:text-gray-700">Reply</button>
-                    </div>
+            {replies.map(item => (
+              <div key={item.id} className="p-6 border-b border-gray-100 flex items-start gap-4">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-green-100 flex items-center justify-center">
+                  <User size={18} className="text-green-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-sm font-medium text-gray-900">
+                      {item.authorName || 'Anonymous'}
+                    </span>
+                    <span className="text-xs text-gray-500">{formatDate(item.createdAt)}</span>
                   </div>
+                  <p className="text-gray-700 whitespace-pre-wrap break-words">{item.content}</p>
                 </div>
               </div>
             ))}
 
-            {/* Reply Form */}
             <div className="p-6">
-              <form onSubmit={handleReply}>
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
-                    <User size={18} className="text-purple-600" />
+              {user ? (
+                <form onSubmit={handleReply}>
+                  <label htmlFor="reply" className="sr-only">
+                    Your reply
+                  </label>
+                  <textarea
+                    id="reply"
+                    value={reply}
+                    onChange={event => setReply(event.target.value)}
+                    rows={3}
+                    maxLength={5000}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Write a reply..."
+                    required
+                  />
+                  {postError && (
+                    <p role="alert" className="mt-2 text-sm text-red-600">
+                      {postError}
+                    </p>
+                  )}
+                  <div className="flex justify-end mt-3">
+                    <button
+                      type="submit"
+                      disabled={posting || !reply.trim()}
+                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <MessageCircle size={16} />
+                      {posting ? 'Posting...' : 'Post Reply'}
+                    </button>
                   </div>
-                  <div className="flex-1">
-                    <textarea
-                      value={reply}
-                      onChange={e => setReply(e.target.value)}
-                      rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="Write a reply..."
-                      required
-                    />
-                    <div className="flex items-center justify-end gap-3 mt-3">
-                      <button
-                        type="submit"
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                      >
-                        <MessageCircle size={16} />
-                        Post Reply
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </form>
+                </form>
+              ) : (
+                <p className="text-sm text-gray-600">
+                  <Link to="/login" className="text-blue-600 hover:underline">
+                    Sign in
+                  </Link>{' '}
+                  to reply.
+                </p>
+              )}
             </div>
           </div>
         </motion.div>

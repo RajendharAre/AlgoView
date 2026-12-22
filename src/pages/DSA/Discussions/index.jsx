@@ -55,11 +55,16 @@ const DSADiscussions = () => {
   }, [])
 
   // Filter discussions based on search query
-  const filteredDiscussions = discussions.filter(
+  const matchingDiscussions = discussions.filter(
     discussion =>
       discussion.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       discussion.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
   )
+  // The list already arrives newest first.
+  const filteredDiscussions =
+    activeTab === 'trending'
+      ? [...matchingDiscussions].sort((a, b) => (b.replies || 0) - (a.replies || 0))
+      : matchingDiscussions
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -154,7 +159,9 @@ const DSADiscussions = () => {
                         <MessageCircle className="text-gray-500" size={20} />
                       </div>
                       <div className="text-center">
-                        <div className="text-sm font-bold text-gray-900">{discussion.replies}</div>
+                        <div className="text-sm font-bold text-gray-900">
+                          {discussion.replies || 0}
+                        </div>
                         <div className="text-xs text-gray-500">replies</div>
                       </div>
                     </div>
@@ -185,7 +192,6 @@ const DSADiscussions = () => {
                       <div className="flex items-center gap-4 text-sm text-gray-500">
                         <span>by {discussion.author}</span>
                         <span>{new Date(discussion.lastActivity).toLocaleDateString()}</span>
-                        <span>{discussion.views} views</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -204,25 +210,8 @@ const DSADiscussions = () => {
             )}
           </div>
 
-          {/* Pagination */}
-          <div className="p-6 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing {filteredDiscussions.length} of {discussions.length} discussions
-              </div>
-              <div className="flex items-center gap-2">
-                <button className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100">
-                  Previous
-                </button>
-                <button className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg">1</button>
-                <button className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100">
-                  2
-                </button>
-                <button className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100">
-                  Next
-                </button>
-              </div>
-            </div>
+          <div className="p-6 border-t border-gray-200 text-sm text-gray-600">
+            Showing {filteredDiscussions.length} of {discussions.length} discussions
           </div>
         </motion.div>
       </div>
