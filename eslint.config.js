@@ -70,8 +70,6 @@ export default defineConfig([
       'server/**/*.{js,mjs}',
       'scripts/**/*.{js,mjs}',
       'functions/**/*.{js,mjs}',
-      // Node-side dev proxy that lives under src.
-      'src/setupProxy.js',
       'vite.config.js',
       'vitest.config.js',
       'postcss.config.js',
